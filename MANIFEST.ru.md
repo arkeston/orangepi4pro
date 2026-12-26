@@ -31,7 +31,7 @@
 ### USB 3.0 — патч 0014 (2026-12-26)
 
 Портированная серия A733 USB 3.0 v2 для vendor-ядра `6.6.98-vendor-sun60iw2`;
-в архив 0001–0013 не входит.
+в архив 0001–0013 и в базовый образ 2026-12-09 не входит.
 
 - **Скачать:** https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/0014-a733-usb3-superspeed.patch
 - **Исходник:** https://github.com/arkeston/orangepi4pro/blob/main/patches/a733-usb3/0014-a733-usb3-superspeed.patch

@@ -285,7 +285,7 @@
         "xHCI-квирк xhci-w1c-port-change-quirk для SuperSpeed.",
         "Проверено: Orange Pi 4 Pro, USB 3.0 SuperSpeed Plus Gen 2x1, Netac 10000M, UAS, 212 МБ/с."
       ],
-      "note": "Файл добавлен в Release v2026.12.26 отдельно; установка — в userpatches/kernel/archive/sun60iw2-opi-vendor/.",
+      "note": "Файл добавлен в Release v2026.12.26 отдельно; в базовый образ 2026-12-09 и в архив 0001–0013 не входит. Установка — в userpatches/kernel/archive/sun60iw2-opi-vendor/.",
       "details": {
         "base": "linux-orangepi 2ac08e8c7cdc28abbdc5c9a9dd812f887ae9c79f",
         "kernel": "6.6.98-vendor-sun60iw2",

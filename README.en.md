@@ -262,7 +262,8 @@ SHA-256: 5d30486a8563de37a992bd4241cb226769e6f4cafc674cbcfcf3e967b36d0723
 
 It is available on [OTA](https://ota.7geo7.ru/a733/); the GitHub release does
 not include the image because of its size. The image already contains patches
-`0001`–`0013`, MSI-X, U-Boot `dc1sw1`, and the `a733` extension.
+`0001`–`0013`, MSI-X, U-Boot `dc1sw1`, and the `a733` extension. The USB 3.0
+patch `0014` is not included in this image.
 
 ## Verifying checksums
 

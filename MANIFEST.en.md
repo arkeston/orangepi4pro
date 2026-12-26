@@ -31,7 +31,7 @@
 ### USB 3.0 — patch 0014 (2026-12-26)
 
 Backported A733 USB 3.0 v2 series for the vendor `6.6.98-vendor-sun60iw2` kernel;
-it is not included in the 0001–0013 archive.
+it is not included in the 0001–0013 archive or the 2026-12-09 base image.
 
 - **Download:** https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/0014-a733-usb3-superspeed.patch
 - **Source:** https://github.com/arkeston/orangepi4pro/blob/main/patches/a733-usb3/0014-a733-usb3-superspeed.patch
