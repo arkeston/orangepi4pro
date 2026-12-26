@@ -1,0 +1,325 @@
+{
+  "schema_version": 1,
+  "generated": "2026-12-26",
+  "release": {
+    "id": "v2026.12.26",
+    "date": "2026-12-26",
+    "repository": "https://github.com/arkeston/orangepi4pro",
+    "url": "https://github.com/arkeston/orangepi4pro/releases/tag/v2026.12.26",
+    "ota_mirror": "https://ota.7geo7.ru/a733/",
+    "asset_base_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26"
+  },
+  "product": {
+    "name": "Orange Pi 4 Pro",
+    "soc": "Allwinner A733 (sun60iw2)",
+    "architecture": "arm64",
+    "cpu": "2x Cortex-A76 + 6x Cortex-A55",
+    "gpu": "Imagination PowerVR B-Series BXM-4-64 MC1, DDK 24.2",
+    "npu": "VeriSilicon VIP9000 / VIPLite 2.0.3.2-AW-2024-08-30",
+    "vpu": "CedarC / libcedarc 2.0.0",
+    "wifi_bt": "AIC8800D80",
+    "tested_ram_gib": 4,
+    "kernel": "6.6.98-vendor-sun60iw2",
+    "base_os": "Armbian 26.11.0-trunk / Debian 13 trixie"
+  },
+  "base_image": {
+    "file": "Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_main-20261209.img.xz",
+    "size_bytes": 1312131944,
+    "sha256": "5d30486a8563de37a992bd4241cb226769e6f4cafc674cbcfcf3e967b36d0723",
+    "armbian_commit": "accce43ec5cff7337e84c8df44fe2834d49c70ab",
+    "kernel": "6.6.98-vendor-sun60iw2",
+    "ota_url": "https://ota.7geo7.ru/a733/Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_main-20261209.img.xz",
+    "sha256_url": "https://ota.7geo7.ru/a733/Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_main-20261209.img.xz.sha256",
+    "included_in_github_release": false,
+    "note": "Recommended image for the first microSD boot; not included in the GitHub release due to its size and available on OTA."
+  },
+  "sources": [
+    {
+      "name": "Armbian build",
+      "ref": "accce43ec5cff7337e84c8df44fe2834d49c70ab",
+      "url": "https://github.com/armbian/build"
+    },
+    {
+      "name": "linux-orangepi",
+      "ref": "2ac08e8c7cdc28abbdc5c9a9dd812f887ae9c79f",
+      "url": "https://github.com/orangepi-xunlong/linux-orangepi"
+    },
+    {
+      "name": "rk-rootfs-build",
+      "ref": "7b6d78d4f5eaefd5456777fbea5057a0876e8f4d",
+      "url": "https://github.com/orangepi-xunlong/rk-rootfs-build"
+    },
+    {
+      "name": "jonas5/orangepi-4pro-armbian",
+      "ref": "5a91c44bedc5c3b9a4c231b62997dea1dd2dc2fc",
+      "url": "https://github.com/jonas5/orangepi-4pro-armbian"
+    },
+    {
+      "name": "Radxa AWNPU Model Zoo",
+      "ref": "v0.9.0",
+      "url": "https://dl.radxa.com/cubie/allwinner-model-zoo.tar.gz"
+    },
+    {
+      "name": "frigate_npu_vivante",
+      "ref": "unnamedwild-ux/frigate_npu_vivante",
+      "url": "https://github.com/unnamedwild-ux/frigate_npu_vivante"
+    },
+    {
+      "name": "Frigate container",
+      "ref": "ghcr.io/blakeblackshear/frigate:stable (0.18.2)",
+      "url": "https://ghcr.io/blakeblackshear/frigate"
+    }
+  ],
+  "language": "en",
+  "title": "Orange Pi 4 Pro / Allwinner A733 — Armbian, drivers, Frigate NPU and VPU media",
+  "summary": "Armbian patches, A733 drivers, Frigate + NPU integration, and the ffmpeg / mpv / VLC media stack with h264_cedar for Orange Pi 4 Pro.",
+  "highlights": [
+    "Kernel patches 0001–0013, U-Boot dc1sw1 and HDMI PLL, a733 extension.",
+    "A733 drivers 1.3.3: GPU/VPU/NPU/WiFi, Chromium, ffmpeg-cedar, mpv/VLC, and Frigate 1.2.0.",
+    "Frigate NPU 1.2.0: YOLOv5s, YOLO11s, YOLO26s; Frigate core 0.18.2 in Docker.",
+    "Media 1.2.0: hardware H.264 h264_cedar in ffmpeg, mpv, and VLC."
+  ],
+  "artifacts": [
+    {
+      "id": "patches",
+      "component": "Armbian patches",
+      "version": "2026-12-09",
+      "file": "op4pro-main-patches-2026-12-09.tar.gz",
+      "size_bytes": 46637,
+      "sha256": "45403a32441ffa26ec68db273be9db84fbda5f0e74118a86f6b1b40415a74695",
+      "download_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/op4pro-main-patches-2026-12-09.tar.gz",
+      "sha256_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/op4pro-main-patches-2026-12-09.tar.gz.sha256",
+      "mirror_url": "https://ota.7geo7.ru/a733/op4pro-main-patches-2026-12-09.tar.gz",
+      "description": "Source patch set for building and auditing an Armbian main accce43ec image: kernel 6.6.98-vendor-sun60iw2, U-Boot, MSI-X, and the a733 extension.",
+      "highlights": [
+        "Kernel: 0001–0013, fix-CVE-2026-98432, tools-libbpf-const-next-path-gcc15.",
+        "0013 enables MSI-X for the sunxi PCIe controller (Optane M10, Samsung PM9B1).",
+        "U-Boot: M.2 power through dc1sw1 and HDMI top PHY PLL calculation.",
+        "userpatches: extensions/a733.sh, customize-image.sh, sun60iw2 family."
+      ],
+      "note": "The archive does not contain an OS image; unpacked patches are in patches/op4pro-main-patches/.",
+      "details": {
+        "base_armbian_commit": "accce43ec5cff7337e84c8df44fe2834d49c70ab",
+        "base_armbian_date": "2026-12-08",
+        "kernel": "6.6.98-vendor-sun60iw2",
+        "kernel_patches": [
+          "0001-orangepi4pro-set-model-string.patch",
+          "0002-orangepi4pro-disable-unused-ufs.patch",
+          "0003-orangepi4pro-disable-axp515-bmu.patch",
+          "0004-orangepi4pro-disable-unpopulated-ac101-audio.patch",
+          "0005-cubie-a7z-add-device-tree.patch",
+          "0006-orangepizero3w-set-model-and-compatible.patch",
+          "0007-sunxi-vin-do-not-oops-when-csi-has-no-negotiated-format.patch",
+          "0008-orangepizero3w-keep-csi-camera-rail-always-on.patch",
+          "0009-orangepizero3w-use-soc-rtc-drop-phantom-hym8563.patch",
+          "0010-orangepizero3w-gpu-clk-rate-and-voltage.patch",
+          "0011-phy-sunxi-cadence-combophy-enable-cmn-pll1-clock-on-dp-usb-path.patch",
+          "0012-armsom-sige6-add-device-tree.patch",
+          "0013-pci-sunxi-rc-allow-msi-x-on-internal-msi-controller.patch",
+          "fix-CVE-2026-98432.patch",
+          "tools-libbpf-const-next-path-gcc15.patch"
+        ],
+        "u_boot_patches": [
+          "0001-orangepi4pro-pcie-3v3-dc1sw1.patch",
+          "0003-video-sunxi-hdmi-top-phy-calculate-the-pll-for-clocks-not-in-the-table.patch"
+        ],
+        "userpatches": [
+          "extensions/a733.sh",
+          "customize-image.sh",
+          "config/sources/families/sun60iw2.conf"
+        ],
+        "unpacked_path": "patches/op4pro-main-patches/"
+      }
+    },
+    {
+      "id": "drivers",
+      "component": "A733 drivers",
+      "version": "1.3.3",
+      "file": "a733-drivers-1.3.3.tar.gz",
+      "size_bytes": 95939868,
+      "sha256": "7051b6123a0c02ee05badb627e21dc2e54614ae0e01cf9992509495e0381a9a5",
+      "download_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/a733-drivers-1.3.3.tar.gz",
+      "sha256_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/a733-drivers-1.3.3.tar.gz.sha256",
+      "mirror_url": "https://ota.7geo7.ru/a733/a733-drivers-1.3.3.tar.gz",
+      "description": "One offline archive of drivers and application packages for an installed Armbian system: GPU, VPU, NPU, WiFi/BT, Chromium, ffmpeg-cedar, mpv/VLC, and Frigate 1.2.0.",
+      "highlights": [
+        "PowerVR DDK 24.2 GPU: Vulkan 1.3.277, OpenCL 3.0, GLES 3.2, pvrsrvkm.ko.",
+        "libcedarc 2.0.0 VPU and GStreamer OMX (12 elements).",
+        "VIPLite 2.0.3 NPU: libNBGlinker, libVIPhal, vpm_run.",
+        "AIC8800D80 WiFi/BT, Chromium ANGLE-Vulkan, ffmpeg-cedar, media, Frigate 1.2.0.",
+        "--media installs mpv/VLC with h264_cedar; --frigate-model selects the model."
+      ],
+      "note": "The installer does not touch SPI-NOR, the bootloader, or the kernel. Frigate needs at least 15 GB free space.",
+      "details": {
+        "self_test": "PASS=100 FAIL=0 WARN=0",
+        "install_command": "sudo ./install.sh --all --desktop --chromium --ffmpeg --media",
+        "smoke_test": "sudo ./smoke-test.sh",
+        "includes_frigate": "1.2.0",
+        "includes_media": "1.2.0",
+        "scripts": [
+          "install.sh",
+          "smoke-test.sh",
+          "self-test.sh",
+          "chromium-gpu.sh",
+          "ffmpeg-cedar/install-ffmpeg-cedar.sh",
+          "ffmpeg-cedar/install-media-cedar.sh",
+          "frigate/install.sh",
+          "frigate/self-test.sh"
+        ]
+      }
+    },
+    {
+      "id": "frigate",
+      "component": "Frigate + NPU",
+      "version": "1.2.0",
+      "file": "frigate-a733-npu-1.2.0.tar.gz",
+      "size_bytes": 19554554,
+      "sha256": "2e66f868ad72ad9eef6c4d86a5214f893e866ebb98242804979cb43b03017800",
+      "download_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/frigate-a733-npu-1.2.0.tar.gz",
+      "sha256_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/frigate-a733-npu-1.2.0.tar.gz.sha256",
+      "mirror_url": "https://ota.7geo7.ru/a733/frigate-a733-npu-1.2.0.tar.gz",
+      "description": "Installation package 1.2.0 for Frigate (Docker, upstream 0.18.2) with the custom Vivante VIP9000 detector, YOLOv5s / YOLO11s / YOLO26s NBG models, a test RTSP stream, and VPU decoding support.",
+      "highlights": [
+        "vivante.py uses ctypes and VIPLite 2.0.",
+        "YOLO11s: DFL head; YOLO26s: direct-box without DFL.",
+        "Test RTSP on :8555 and dog / car / bicycle validation.",
+        "Models target VIP9000NANODI_PLUS_PID0X1000003B (A733)."
+      ],
+      "note": "1.2.0 is the package version, not the upstream Frigate version. A full Docker run of 1.2.0 was not repeated; 1.1.0 container self-test PASS=20 FAIL=0.",
+      "details": {
+        "package_version": "1.2.0",
+        "frigate_core_image": "ghcr.io/blakeblackshear/frigate:stable",
+        "frigate_core_version": "0.18.2",
+        "npu_runtime": "VIPLite 2.0.3.2-AW-2024-08-30",
+        "npu_device": "/dev/vipcore",
+        "models": [
+          {
+            "name": "yolov5s",
+            "file": "yolov5s_rt_uint8_a733.nb",
+            "quantization": "uint8",
+            "npu_ms": 24.3,
+            "detect_raw_ms": 38.2,
+            "coco_map": 37.4
+          },
+          {
+            "name": "yolo11s",
+            "file": "yolo11s_6_uint8_a733.nb",
+            "quantization": "uint8",
+            "npu_ms": 34.1,
+            "detect_raw_ms": 60.7,
+            "coco_map": 47.0
+          },
+          {
+            "name": "yolo26s",
+            "file": "yolo26s_6_pcq_a733.nb",
+            "quantization": "PCQ",
+            "npu_ms": 37.8,
+            "detect_raw_ms": 57.9,
+            "coco_map": 48.6
+          }
+        ],
+        "model_select": "--model yolov5s|yolo11s|yolo26s",
+        "install_test": "sudo ./install.sh --test",
+        "install_camera": "sudo ./install.sh --rtsp 'rtsp://user:pass@IP:554/stream'",
+        "requirements": [
+          "aarch64",
+          "NPU VIPLite and /dev/vipcore",
+          "Docker",
+          "15 GB free disk",
+          "internet for docker pull"
+        ]
+      }
+    },
+    {
+      "id": "media",
+      "component": "Media / ffmpeg-cedar",
+      "version": "1.2.0",
+      "file": "a733-ffmpeg-cedar-1.2.0.tar.gz",
+      "size_bytes": 31170104,
+      "sha256": "5070fa930dc3d80725b26ac71574d380b61a7f04b10511d398b18e5b99e09107",
+      "download_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/a733-ffmpeg-cedar-1.2.0.tar.gz",
+      "sha256_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/a733-ffmpeg-cedar-1.2.0.tar.gz.sha256",
+      "mirror_url": "https://ota.7geo7.ru/a733/a733-ffmpeg-cedar-1.2.0.tar.gz",
+      "description": "ffmpeg-cedar 1.2.0: ffmpeg 7.1.5 CLI with h264_cedar and a private shared FFmpeg 7.1.6 build for mpv/VLC. The system libavcodec is not replaced.",
+      "highlights": [
+        "Hardware H.264 decoder h264_cedar through /dev/cedar_dev.",
+        "Wrappers: mpv, vlc, mpv-cedar, vlc-cedar, mpv-sw, vlc-sw.",
+        "H264_CEDAR=0 falls back to the system FFmpeg.",
+        "HEVC is disabled; 10-bit H.264 is decoded to 8-bit NV12 and is not bit-exact."
+      ],
+      "note": "H.264 1080p and 4K were validated; the VPU uses /dev/cedar_dev, while other codecs use software.",
+      "details": {
+        "cli_ffmpeg": "7.1.5",
+        "shared_ffmpeg": "7.1.6",
+        "decoder": "h264_cedar",
+        "libdir": "/opt/ffmpeg-cedar/lib",
+        "wrappers": [
+          "mpv",
+          "vlc",
+          "mpv-cedar",
+          "vlc-cedar",
+          "mpv-sw",
+          "vlc-sw"
+        ],
+        "fallback": "H264_CEDAR=0 mpv film.mkv",
+        "install_cli": "sudo ./install-ffmpeg-cedar.sh",
+        "install_media": "sudo ./install-media-cedar.sh",
+        "codec_scope": "H.264 hardware; HEVC disabled; other codecs use system FFmpeg"
+      }
+    }
+  ],
+  "verification": [
+    {
+      "id": "patches_build",
+      "status": "pass",
+      "value": "Applied in main-20261209 image; MSI-X and U-Boot dc1sw1 accounted for",
+      "scope": "Armbian image manifest dated 2026-12-09"
+    },
+    {
+      "id": "drivers_selftest",
+      "status": "pass",
+      "value": "PASS=100 FAIL=0 WARN=0",
+      "scope": "Unpacked a733-drivers 1.3.3 archive"
+    },
+    {
+      "id": "drivers_smoke_live",
+      "status": "pass",
+      "value": "PASS=28 FAIL=0 WARN=0",
+      "scope": "GPU/VPU/NPU/WiFi/BT + Frigate (reported in the 1.3.3 manifest)"
+    },
+    {
+      "id": "drivers_media",
+      "status": "pass",
+      "value": "52/52 (package manifest); 53/53 (original bench report)",
+      "scope": "mpv and VLC, dummy output; H.264 1080p/4K through /dev/cedar_dev"
+    },
+    {
+      "id": "frigate_plugin",
+      "status": "pass",
+      "value": "YOLO26s: dog 0.913, truck 0.878, bicycle 0.722; detect_raw 57.9 ms",
+      "scope": "vivante.py plugin on .78, 640x640"
+    },
+    {
+      "id": "frigate_container",
+      "status": "not_rerun",
+      "value": "Full Docker run of 1.2.0 was not repeated; 1.1.0: PASS=20 FAIL=0",
+      "scope": "Docker was not installed on the test board"
+    }
+  ],
+  "known_limitations": [
+    "Frigate 1.2.0 is the package version; upstream Frigate in the container is 0.18.2.",
+    "A full Docker run of Frigate 1.2.0 was not performed; the plugin and models were validated.",
+    "The VPU decodes H.264 only; HEVC is broken in libcedarc 2.0.0 and is disabled.",
+    "10-bit H.264 through the VPU is returned as 8-bit NV12 and is not bit-exact.",
+    "NPU models target A733 (PID0X1000003B) and will not work on T527.",
+    "4 GiB RAM is sufficient for one Frigate pipeline but leaves little headroom.",
+    "The packages do not touch the bootloader and do not fix A733 PCIe hardware quirks."
+  ],
+  "notes": [
+    "File sizes are in bytes.",
+    "SHA256SUMS covers the archives attached to the GitHub Release.",
+    "The Armbian base image is available on OTA; its SHA-256 is in the manifest.",
+    "The patches target Armbian main accce43ec; another revision may require rebasing.",
+    "Third-party binary packages and models are distributed under their owners' licenses; see README and NOTICE inside the archives."
+  ]
+}
