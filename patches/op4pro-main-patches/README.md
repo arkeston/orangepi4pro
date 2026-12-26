@@ -3,6 +3,9 @@
 Дата: 2026-12-09
 База: Armbian `main` commit `accce43ec` (2026-12-08), kernel `6.6.98-vendor-sun60iw2`.
 
+> **USB 3.0:** патч `0014-a733-usb3-superspeed.patch` (26.12.2026) добавлен
+> отдельно и в этот архив не входит. См. [`../a733-usb3/`](../a733-usb3/).
+
 ## Kernel (`kernel/`)
 
 Патчи 0001–0010 — board-патчи A733/Zero3W/Cubie.

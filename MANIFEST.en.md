@@ -14,6 +14,7 @@
 ## Contents and features
 
 - Kernel patches 0001–0013, U-Boot dc1sw1 and HDMI PLL, a733 extension.
+- USB 3.0: patch 0014 for the vendor 6.6.98 kernel (separate file, added 2026-12-26).
 - A733 drivers 1.3.3: GPU/VPU/NPU/WiFi, Chromium, ffmpeg-cedar, mpv/VLC, and Frigate 1.2.0.
 - Frigate NPU 1.2.0: YOLOv5s, YOLO11s, YOLO26s; Frigate core 0.18.2 in Docker.
 - Media 1.2.0: hardware H.264 h264_cedar in ffmpeg, mpv, and VLC.
@@ -26,6 +27,18 @@
 | A733 drivers | 1.3.3 | [a733-drivers-1.3.3.tar.gz](https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/a733-drivers-1.3.3.tar.gz) | 95939868 B | `7051b6123a0c02ee05badb627e21dc2e54614ae0e01cf9992509495e0381a9a5` |
 | Frigate + NPU | 1.2.0 | [frigate-a733-npu-1.2.0.tar.gz](https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/frigate-a733-npu-1.2.0.tar.gz) | 19554554 B | `2e66f868ad72ad9eef6c4d86a5214f893e866ebb98242804979cb43b03017800` |
 | Media / ffmpeg-cedar | 1.2.0 | [a733-ffmpeg-cedar-1.2.0.tar.gz](https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/a733-ffmpeg-cedar-1.2.0.tar.gz) | 31170104 B | `5070fa930dc3d80725b26ac71574d380b61a7f04b10511d398b18e5b99e09107` |
+
+### USB 3.0 — patch 0014 (2026-12-26)
+
+Backported A733 USB 3.0 v2 series for the vendor `6.6.98-vendor-sun60iw2` kernel;
+it is not included in the 0001–0013 archive.
+
+- **Download:** https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/0014-a733-usb3-superspeed.patch
+- **Source:** https://github.com/arkeston/orangepi4pro/blob/main/patches/a733-usb3/0014-a733-usb3-superspeed.patch
+- **SHA-256:** `931ce093f83f9ac1ef2bd27a29afe73030db7e2189efd7b2f9c5a5cb4c1d2015`
+- **Size:** 10747 B
+- **Tested:** Orange Pi 4 Pro, USB 3.0 SuperSpeed Plus Gen 2x1, Netac `10000M`,
+  UAS, 512 MiB read at about 212 MB/s.
 
 ### Armbian patches — 2026-12-09
 

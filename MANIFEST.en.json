@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated": "2026-12-26",
+  "generated": "2026-12-27",
   "release": {
     "id": "v2026.12.26",
     "date": "2026-12-26",
@@ -77,7 +77,8 @@
     "Kernel patches 0001–0013, U-Boot dc1sw1 and HDMI PLL, a733 extension.",
     "A733 drivers 1.3.3: GPU/VPU/NPU/WiFi, Chromium, ffmpeg-cedar, mpv/VLC, and Frigate 1.2.0.",
     "Frigate NPU 1.2.0: YOLOv5s, YOLO11s, YOLO26s; Frigate core 0.18.2 in Docker.",
-    "Media 1.2.0: hardware H.264 h264_cedar in ffmpeg, mpv, and VLC."
+    "Media 1.2.0: hardware H.264 h264_cedar in ffmpeg, mpv, and VLC.",
+    "USB 3.0: patch 0014 for the vendor 6.6.98 kernel (separate file, added 2026-12-26)."
   ],
   "artifacts": [
     {
@@ -266,6 +267,31 @@
         "install_media": "sudo ./install-media-cedar.sh",
         "codec_scope": "H.264 hardware; HEVC disabled; other codecs use system FFmpeg"
       }
+    },
+    {
+      "id": "usb3-patch",
+      "component": "USB 3.0 patch",
+      "version": "0014",
+      "file": "0014-a733-usb3-superspeed.patch",
+      "size_bytes": 10747,
+      "sha256": "931ce093f83f9ac1ef2bd27a29afe73030db7e2189efd7b2f9c5a5cb4c1d2015",
+      "download_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/0014-a733-usb3-superspeed.patch",
+      "sha256_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/0014-a733-usb3-superspeed.patch.sha256",
+      "mirror_url": null,
+      "description": "Backported A733 USB 3.0 v2 series for the vendor 6.6.98-vendor-sun60iw2 kernel; not included in the 0001–0013 archive.",
+      "highlights": [
+        "usbc2 clocks: usb_sys_ahb, msi_lite, mbus_msilite2, usb_u3_utmi, usb_u2_pipe.",
+        "combophy: U2 PIPE and U3 UTMI for the both mode; phy_calibrate() after the xHCI reset.",
+        "xHCI quirk xhci-w1c-port-change-quirk for SuperSpeed.",
+        "Tested: Orange Pi 4 Pro, USB 3.0 SuperSpeed Plus Gen 2x1, Netac 10000M, UAS, 212 MB/s."
+      ],
+      "note": "The file is attached to Release v2026.12.26 separately; install it under userpatches/kernel/archive/sun60iw2-opi-vendor/.",
+      "details": {
+        "base": "linux-orangepi 2ac08e8c7cdc28abbdc5c9a9dd812f887ae9c79f",
+        "kernel": "6.6.98-vendor-sun60iw2",
+        "upstream": "A733 USB 3.0 support v2 (2026-11-30, not merged into mainline)",
+        "source": "patches/a733-usb3/0014-a733-usb3-superspeed.patch"
+      }
     }
   ],
   "verification": [
@@ -304,6 +330,12 @@
       "status": "not_rerun",
       "value": "Full Docker run of 1.2.0 was not repeated; 1.1.0: PASS=20 FAIL=0",
       "scope": "Docker was not installed on the test board"
+    },
+    {
+      "id": "usb3_live",
+      "status": "pass",
+      "value": "USB 3.0 SuperSpeed Plus Gen 2x1, Netac 10000M, UAS, 212 MB/s",
+      "scope": "Orange Pi 4 Pro, kernel 6.6.98-vendor-sun60iw2 with patch 0014, 2026-12-26"
     }
   ],
   "known_limitations": [
@@ -320,6 +352,7 @@
     "SHA256SUMS covers the archives attached to the GitHub Release.",
     "The Armbian base image is available on OTA; its SHA-256 is in the manifest.",
     "The patches target Armbian main accce43ec; another revision may require rebasing.",
-    "Third-party binary packages and models are distributed under their owners' licenses; see README and NOTICE inside the archives."
+    "Third-party binary packages and models are distributed under their owners' licenses; see README and NOTICE inside the archives.",
+    "USB 3.0 patch 0014 is not included in op4pro-main-patches-2026-12-09.tar.gz and is published as a separate file."
   ]
 }

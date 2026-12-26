@@ -75,6 +75,25 @@ The unpacked patches are available for review under
 image and is not intended for installation on a running board: it is a build
 and audit input for Armbian.
 
+### USB 3.0 — patch 0014 (2026-12-26)
+
+**File:** [`0014-a733-usb3-superspeed.patch`](patches/a733-usb3/0014-a733-usb3-superspeed.patch) ·
+[download from Release](https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/0014-a733-usb3-superspeed.patch)  
+**SHA-256:** `931ce093f83f9ac1ef2bd27a29afe73030db7e2189efd7b2f9c5a5cb4c1d2015`  
+**Base:** vendor `linux-orangepi` `2ac08e8c7cdc28abbdc5c9a9dd812f887ae9c79f`,
+kernel `6.6.98-vendor-sun60iw2`
+
+Backported **A733 USB 3.0 v2** series (2026-11-30). It is not part of the
+2026-12-09 archive and is published separately. The patch enables the USB
+clocks (`usb_sys_ahb`, `msi_lite`, `mbus_msilite2`, `usb_u3_utmi`,
+`usb_u2_pipe`), turns on U2 PIPE and U3 UTMI in the combophy, calls
+`phy_calibrate()` after the xHCI reset, and adds the
+`xhci-w1c-port-change-quirk` for SuperSpeed.
+
+Tested on Orange Pi 4 Pro on 2026-12-26: USB 3.0 SuperSpeed Plus Gen 2x1,
+Netac is detected at `10000M` over UAS, 512 MiB read at about 212 MB/s.
+Installation and details: [patches/a733-usb3/README.md](patches/a733-usb3/README.md).
+
 ## 2. A733 drivers — 1.3.3
 
 **Archive:** `a733-drivers-1.3.3.tar.gz`  
@@ -289,4 +308,3 @@ Full values:
 - [Orange Pi 4 Pro / A733 OTA](https://ota.7geo7.ru/a733/)
 - [Manifest RU](MANIFEST.ru.md) · [Manifest EN](MANIFEST.en.md)
 - [JSON RU](MANIFEST.ru.json) · [JSON EN](MANIFEST.en.json)
-

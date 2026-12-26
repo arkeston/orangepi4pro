@@ -1,0 +1,338 @@
+--- a/arch/arm64/boot/dts/allwinner/sun60iw2p1.dtsi
++++ b/arch/arm64/boot/dts/allwinner/sun60iw2p1.dtsi
+@@ -2521,6 +2521,11 @@
+ 			#address-cells = <2>;
+ 			#size-cells = <2>;
+ 			ranges;
++			clocks = <&ccu CLK_USB_SYS_AHB_GATE>, <&ccu CLK_MSI_LITE2>,
++				 <&ccu CLK_MBUS_MSILITE2_GATE>, <&ccu CLK_USB2_U3_UTMI>,
++				 <&ccu CLK_USB2_U2_PIPE>;
++			clock-names = "usb_sys_ahb", "msi_lite", "mbus_msilite2",
++				      "usb_u3_utmi", "usb_u2_pipe";
+ 			aw,inv-sync-hdr-quirk;
+ 			status = "disabled";
+ 
+@@ -2545,6 +2550,7 @@
+ 				snps,dis_u2_susphy_quirk;
+ 				phys = <&u2phy>, <&combo0_usb>;
+ 				phy-names = "usb2-phy", "usb3-phy";
++				xhci-w1c-port-change-quirk;
+ 				status = "disabled";
+ 			};
+ 		};
+--- a/bsp/drivers/phy/sunxi-cadence-combophy.c
++++ b/bsp/drivers/phy/sunxi-cadence-combophy.c
+@@ -177,6 +177,7 @@
+ #define   USB3P1_ACLK_EN			BIT(17)
+ #define   USB3P1_HCLK_EN			BIT(16)
+ #define   USB3P1_USB2P0_PHY_RSTN		BIT(4)
++#define   USB3P1_BGR_RST_MASK			(BIT(5) | BIT(1) | BIT(0))
+ 
+ /* Sub-System DBG CTRL Register */
+ #define SUBSYS_DBG_CTL				0x00f0
+@@ -769,7 +770,7 @@
+ 	u32 val, tmp = 0;
+ 
+ 	val = readl(SUBSYS_REG_USB3BGR(sunxi_cphy->top_subsys_reg));
+-	tmp = USB3P1_ACLK_EN | USB3P1_HCLK_EN;
++	tmp = USB3P1_ACLK_EN | USB3P1_HCLK_EN | USB3P1_BGR_RST_MASK;
+ 	switch (sunxi_cphy->usb_mode) {
+ 	case USB3_U2_ONLY:
+ 		tmp |= USB3P1_ONLY_PIPE_CLK_SEL;
+@@ -781,6 +782,8 @@
+ 		tmp |= USB3P1_ONLY_PIPE_CLK_SEL | USB3P1_ONLY_UTMI_CLK_SEL;
+ 		break;
+ 	default:
++		/* Keep the CCU PIPE/UTMI clocks selected until xHCI reset. */
++		tmp |= USB3P1_ONLY_PIPE_CLK_SEL | USB3P1_ONLY_UTMI_CLK_SEL;
+ 		break;
+ 	}
+ 	if (enable)
+@@ -3064,7 +3067,9 @@
+ 
+ 	combo0->configuration = PHY_CFG_SSC;
+ 
+-	if (sunxi_cphy->usb_mode == USB3_U2U3_NONE || sunxi_cphy->usb_mode == USB3_U2_ONLY) {
++	if (sunxi_cphy->usb_mode == USB3_U2U3_NONE ||
++	    sunxi_cphy->usb_mode == USB3_U2_ONLY ||
++	    sunxi_cphy->usb_mode == USB3_U2U3_BOTH) {
+ 		ret = clk_prepare_enable(sunxi_cphy->usb_u2_pipe_clk);
+ 		if (ret) {
+ 			dev_err(sunxi_cphy->dev, "enable usb_u2_pipe_clk err, return %d\n", ret);
+@@ -3072,7 +3077,9 @@
+ 		}
+ 	}
+ 
+-	if (sunxi_cphy->usb_mode == USB3_U2U3_NONE || sunxi_cphy->usb_mode == USB3_U3_ONLY) {
++	if (sunxi_cphy->usb_mode == USB3_U2U3_NONE ||
++	    sunxi_cphy->usb_mode == USB3_U3_ONLY ||
++	    sunxi_cphy->usb_mode == USB3_U2U3_BOTH) {
+ 		ret = clk_prepare_enable(sunxi_cphy->usb_u3_utmi_clk);
+ 		if (ret) {
+ 			dev_err(sunxi_cphy->dev, "enable usb_u3_utmi_clk err, return %d\n", ret);
+@@ -3163,10 +3170,14 @@
+ 	if (sunxi_cphy->avdd_c_regulator)
+ 		regulator_disable(sunxi_cphy->avdd_c_regulator);
+ 
+-	if (sunxi_cphy->usb_mode == USB3_U2U3_NONE || sunxi_cphy->usb_mode == USB3_U3_ONLY)
++	if (sunxi_cphy->usb_mode == USB3_U2U3_NONE ||
++	    sunxi_cphy->usb_mode == USB3_U3_ONLY ||
++	    sunxi_cphy->usb_mode == USB3_U2U3_BOTH)
+ 		clk_disable_unprepare(sunxi_cphy->usb_u3_utmi_clk);
+ 
+-	if (sunxi_cphy->usb_mode == USB3_U2U3_NONE || sunxi_cphy->usb_mode == USB3_U2_ONLY)
++	if (sunxi_cphy->usb_mode == USB3_U2U3_NONE ||
++	    sunxi_cphy->usb_mode == USB3_U2_ONLY ||
++	    sunxi_cphy->usb_mode == USB3_U2U3_BOTH)
+ 		clk_disable_unprepare(sunxi_cphy->usb_u2_pipe_clk);
+ 
+ 	return 0;
+@@ -3253,6 +3264,35 @@
+ 	return 0;
+ }
+ 
++static int sunxi_cadence_combo0_usb_phy_calibrate(struct phy *phy)
++{
++	struct sunxi_cadence_combophy *combo0 = phy_get_drvdata(phy);
++	struct sunxi_cadence_phy *sunxi_cphy = combo0->sunxi_cphy;
++	u32 val;
++
++	if (!sunxi_cphy->usb_supported)
++		return 0;
++
++	mutex_lock(&combo0->phy_lock);
++
++	/*
++	 * Hand the PIPE and UTMI clocks over to the SerDes once xHCI has
++	 * completed its reset.  While ONLY_* is set, the CCU supplies the
++	 * clocks and the link cannot leave reset.
++	 */
++	if (sunxi_cphy->usb_mode != USB3_U2_ONLY) {
++		val = readl(SUBSYS_REG_USB3BGR(sunxi_cphy->top_subsys_reg));
++		val &= ~(USB3P1_ONLY_UTMI_CLK_SEL |
++			 USB3P1_ONLY_PIPE_CLK_SEL |
++			 USB3P1_BGR_RST_MASK);
++		writel(val, SUBSYS_REG_USB3BGR(sunxi_cphy->top_subsys_reg));
++	}
++
++	mutex_unlock(&combo0->phy_lock);
++
++	return 0;
++}
++
+ static int sunxi_cadence_combo0_usb_phy_set_mode(struct phy *phy, enum phy_mode mode, int submode)
+ {
+ 	struct sunxi_cadence_combophy *combo0 = phy_get_drvdata(phy);
+@@ -3312,6 +3352,7 @@
+ 	.power_off	= sunxi_cadence_combo0_usb_phy_power_off,
+ 	.init		= sunxi_cadence_combo0_usb_phy_init,
+ 	.exit		= sunxi_cadence_combo0_usb_phy_exit,
++	.calibrate	= sunxi_cadence_combo0_usb_phy_calibrate,
+ 	.set_mode	= sunxi_cadence_combo0_usb_phy_set_mode,
+ 	.owner		= THIS_MODULE,
+ };
+@@ -4367,18 +4408,16 @@
+ 	if (sunxi_cphy->usb_supported) {
+ 		device_property_read_u32(dev, "usb-mode", &sunxi_cphy->usb_mode);
+ 		dev_info(dev, "get usb-mode : %d\n", sunxi_cphy->usb_mode);
+-		if (sunxi_cphy->usb_mode) {
+-			sunxi_cphy->usb_u2_pipe_clk = devm_clk_get(dev, "usb-u2-pipe-clk");
+-			if (IS_ERR(sunxi_cphy->usb_u2_pipe_clk)) {
+-				return dev_err_probe(dev, PTR_ERR(sunxi_cphy->usb_u2_pipe_clk),
+-					"failed to get usb-u2-pipe clock for sunxi cadence phy\n");
+-			}
++		sunxi_cphy->usb_u2_pipe_clk = devm_clk_get(dev, "usb-u2-pipe-clk");
++		if (IS_ERR(sunxi_cphy->usb_u2_pipe_clk)) {
++			return dev_err_probe(dev, PTR_ERR(sunxi_cphy->usb_u2_pipe_clk),
++				"failed to get usb-u2-pipe clock for sunxi cadence phy\n");
++		}
+ 
+-			sunxi_cphy->usb_u3_utmi_clk = devm_clk_get(dev, "usb-u3-utmi-clk");
+-			if (IS_ERR(sunxi_cphy->usb_u3_utmi_clk)) {
+-				return dev_err_probe(dev, PTR_ERR(sunxi_cphy->usb_u3_utmi_clk),
+-					"failed to get usb-u3-utmi clock for sunxi cadence phy\n");
+-			}
++		sunxi_cphy->usb_u3_utmi_clk = devm_clk_get(dev, "usb-u3-utmi-clk");
++		if (IS_ERR(sunxi_cphy->usb_u3_utmi_clk)) {
++			return dev_err_probe(dev, PTR_ERR(sunxi_cphy->usb_u3_utmi_clk),
++				"failed to get usb-u3-utmi clock for sunxi cadence phy\n");
+ 		}
+ 	}
+ 
+--- a/drivers/usb/dwc3/host.c
++++ b/drivers/usb/dwc3/host.c
+@@ -9,6 +9,7 @@
+ 
+ #include <linux/irq.h>
+ #include <linux/of.h>
++#include <linux/phy/phy.h>
+ #include <linux/platform_device.h>
+ #include <linux/usb.h>
+ #include <linux/usb/hcd.h>
+@@ -27,6 +28,14 @@
+ 	pdev = to_platform_device(hcd->self.controller);
+ 	dwc = dev_get_drvdata(pdev->dev.parent);
+ 
++	/*
++	 * A733's Cadence SerDes needs the PIPE/UTMI clocks handed over after
++	 * the controller reset.  Other PHYs have no calibrate callback, so
++	 * this is a no-op for them.
++	 */
++	phy_calibrate(dwc->usb2_generic_phy);
++	phy_calibrate(dwc->usb3_generic_phy);
++
+ 	dwc3_enable_susphy(dwc, true);
+ }
+ 
+--- a/drivers/usb/host/xhci-hub.c
++++ b/drivers/usb/host/xhci-hub.c
+@@ -609,7 +609,7 @@
+ }
+ 
+ static void xhci_clear_port_change_bit(struct xhci_hcd *xhci, u16 wValue,
+-		u16 wIndex, __le32 __iomem *addr, u32 port_status)
++		u16 wIndex, struct xhci_port *port, u32 port_status)
+ {
+ 	char *port_change_bit;
+ 	u32 status;
+@@ -652,8 +652,11 @@
+ 		return;
+ 	}
+ 	/* Change bits are all write 1 to clear */
+-	writel(port_status | status, addr);
+-	port_status = readl(addr);
++	writel(port_status | status, port->addr);
++	port_status = readl(port->addr);
++
++	if (xhci->quirks & XHCI_W1C_PORT_CHANGE_QUIRK)
++		port->cleared_change_bits |= (port_status & status);
+ 
+ 	xhci_dbg(xhci, "clear port%d %s change, portsc: 0x%x\n",
+ 		 wIndex + 1, port_change_bit, port_status);
+@@ -1135,6 +1138,30 @@
+ 	}
+ }
+ 
++static u32 xhci_w1c_filter_portsc(struct xhci_hcd *xhci, struct xhci_port *port,
++				  u32 portsc)
++{
++	u32 pls;
++
++	if (!(xhci->quirks & XHCI_W1C_PORT_CHANGE_QUIRK))
++		return portsc;
++
++	pls = portsc & PORT_PLS_MASK;
++
++	/*
++	 * Stuck W1C bits prevent new Port Status Change Events after the
++	 * initial attach.  Reset the filtered view once the port is no longer
++	 * connected or is back in RxDetect/Disabled/Inactive.
++	 */
++	if (!(portsc & PORT_CONNECT) || pls == XDEV_RXDETECT ||
++	    pls == XDEV_DISABLED || pls == XDEV_INACTIVE) {
++		port->cleared_change_bits = 0;
++		return portsc;
++	}
++
++	return portsc & ~port->cleared_change_bits;
++}
++
+ /*
+  * Converts a raw xHCI port status into the format that external USB 2.0 or USB
+  * 3.0 hubs use.
+@@ -1153,12 +1180,15 @@
+ 	__acquires(&xhci->lock)
+ {
+ 	u32 status = 0;
++	struct xhci_hcd *xhci = hcd_to_xhci(hcd);
+ 	struct xhci_hub *rhub;
+ 	struct xhci_port *port;
+ 
+ 	rhub = xhci_get_rhub(hcd);
+ 	port = rhub->ports[wIndex];
+ 
++	raw_port_status = xhci_w1c_filter_portsc(xhci, port, raw_port_status);
++
+ 	/* common wPortChange bits */
+ 	if (raw_port_status & PORT_CSC)
+ 		status |= USB_PORT_STAT_C_CONNECTION << 16;
+@@ -1496,7 +1526,21 @@
+ 			xhci_set_port_power(xhci, port, true, &flags);
+ 			break;
+ 		case USB_PORT_FEAT_RESET:
+-			temp = (temp | PORT_RESET);
++			if (xhci->quirks & XHCI_W1C_PORT_CHANGE_QUIRK) {
++				port->cleared_change_bits &= ~PORT_RC;
++				/*
++				 * A733 SuperSpeed ports fail to re-enumerate
++				 * after a hot reset; issue a warm reset.
++				 */
++				if (hcd->speed >= HCD_USB3) {
++					port->cleared_change_bits &= ~PORT_WRC;
++					temp |= PORT_WR;
++				} else {
++					temp |= PORT_RESET;
++				}
++			} else {
++				temp |= PORT_RESET;
++			}
+ 			writel(temp, port->addr);
+ 
+ 			temp = readl(port->addr);
+@@ -1510,6 +1554,8 @@
+ 				 hcd->self.busnum, portnum1, temp);
+ 			break;
+ 		case USB_PORT_FEAT_BH_PORT_RESET:
++			if (xhci->quirks & XHCI_W1C_PORT_CHANGE_QUIRK)
++				port->cleared_change_bits &= ~PORT_WRC;
+ 			temp |= PORT_WR;
+ 			writel(temp, port->addr);
+ 			temp = readl(port->addr);
+@@ -1603,7 +1649,7 @@
+ 		case USB_PORT_FEAT_C_PORT_LINK_STATE:
+ 		case USB_PORT_FEAT_C_PORT_CONFIG_ERROR:
+ 			xhci_clear_port_change_bit(xhci, wValue, wIndex,
+-					port->addr, temp);
++					port, temp);
+ 			break;
+ 		case USB_PORT_FEAT_ENABLE:
+ 			xhci_disable_port(xhci, port);
+@@ -1689,6 +1735,8 @@
+ 		}
+ 		trace_xhci_hub_status_data(i, temp);
+ 
++		temp = xhci_w1c_filter_portsc(xhci, ports[i], temp);
++
+ 		if ((temp & mask) != 0 ||
+ 			(bus_state->port_c_suspend & 1 << i) ||
+ 			(ports[i]->resume_timestamp && time_after_eq(
+--- a/drivers/usb/host/xhci-plat.c
++++ b/drivers/usb/host/xhci-plat.c
+@@ -253,6 +253,9 @@
+ 		if (device_property_read_bool(tmpdev, "xhci-sg-trb-cache-size-quirk"))
+ 			xhci->quirks |= XHCI_SG_TRB_CACHE_SIZE_QUIRK;
+ 
++		if (device_property_read_bool(tmpdev, "xhci-w1c-port-change-quirk"))
++			xhci->quirks |= XHCI_W1C_PORT_CHANGE_QUIRK;
++
+ 		device_property_read_u32(tmpdev, "imod-interval-ns",
+ 					 &xhci->imod_interval);
+ 	}
+--- a/drivers/usb/host/xhci.h
++++ b/drivers/usb/host/xhci.h
+@@ -1493,6 +1493,7 @@
+ 	bool			rexit_active;
+ 	struct completion	rexit_done;
+ 	struct completion	u3exit_done;
++	u32			cleared_change_bits;
+ };
+ 
+ struct xhci_hub {
+@@ -1660,6 +1661,7 @@
+ #define XHCI_CDNS_SCTX_QUIRK	BIT_ULL(48)
+ #define XHCI_ETRON_HOST	BIT_ULL(49)
+ #define XHCI_LIMIT_ENDPOINT_INTERVAL_9 BIT_ULL(50)
++#define XHCI_W1C_PORT_CHANGE_QUIRK	BIT_ULL(51)
+ 
+ 	unsigned int		num_active_eps;
+ 	unsigned int		limit_active_eps;
