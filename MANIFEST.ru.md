@@ -7,14 +7,15 @@
 - **Репозиторий:** https://github.com/arkeston/orangepi4pro
 - **Релиз:** https://github.com/arkeston/orangepi4pro/releases/tag/v2026.12.26
 - **OTA:** https://ota.7geo7.ru/a733/
-- **Дата:** 2026-12-26
+- **Дата:** 2026-12-26 (образ 2026-12-27)
 - **Платформа:** Orange Pi 4 Pro / Allwinner A733 (sun60iw2) / arm64
 - **Ядро:** 6.6.98-vendor-sun60iw2
 
 ## Состав и особенности
 
 - Патчи ядра 0001–0013, U-Boot dc1sw1 и HDMI PLL, расширение a733.
-- USB 3.0: патч 0014 для vendor-ядра 6.6.98 (отдельный файл, добавлен 26.12.2026).
+- USB 3.0: патч 0014 для vendor-ядра 6.6.98 (отдельный файл, добавлен 26.12.2026; входит в образ 2026-12-27).
+- Образ 2026-12-27 для microSD: ядро 0001–0014, USB 3.0, MSI-X, a733 extension и драйверы 1.3.3 через firstboot.
 - Драйверы A733 1.3.3: GPU/VPU/NPU/WiFi, Chromium, ffmpeg-cedar, mpv/VLC и Frigate 1.2.0.
 - Frigate NPU 1.2.0: модели YOLOv5s, YOLO11s и YOLO26s; Frigate core 0.18.2 в Docker.
 - Media 1.2.0: аппаратный H.264 h264_cedar в ffmpeg, mpv и VLC.
@@ -31,7 +32,7 @@
 ### USB 3.0 — патч 0014 (2026-12-26)
 
 Портированная серия A733 USB 3.0 v2 для vendor-ядра `6.6.98-vendor-sun60iw2`;
-в архив 0001–0013 и в базовый образ 2026-12-09 не входит.
+в архив 0001–0013 не входит; входит в готовый образ 2026-12-27.
 
 - **Скачать:** https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/0014-a733-usb3-superspeed.patch
 - **Исходник:** https://github.com/arkeston/orangepi4pro/blob/main/patches/a733-usb3/0014-a733-usb3-superspeed.patch
@@ -123,19 +124,22 @@ _H.264 1080p и 4K проверены; VPU использует /dev/cedar_dev, 
 
 ## Базовый образ
 
-- **Файл:** `Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_main-20261209.img.xz`
-- **Размер:** 1312131944 B
-- **SHA-256:** `5d30486a8563de37a992bd4241cb226769e6f4cafc674cbcfcf3e967b36d0723`
-- **Ядро:** `6.6.98-vendor-sun60iw2`
-- **OTA:** https://ota.7geo7.ru/a733/Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_main-20261209.img.xz
+- **Файл:** `Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_usb3-20261227.img.xz`
+- **Размер:** 1424949764 B
+- **SHA-256:** `e3992d540993ce952a8dbd596714ddb4bdc23a938cb727db53eedc92524ab110`
+- **Ядро:** `6.6.98-vendor-sun60iw2` (патчи 0001–0014, USB 3.0)
+- **OTA:** https://ota.7geo7.ru/a733/Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_usb3-20261227.img.xz
+- **Манифест образа:** https://ota.7geo7.ru/a733/op4pro-image-usb3-20261227.json
 
-Рекомендуемый образ для первой загрузки с microSD; в GitHub Release не включён из-за размера и доступен на OTA.
+Рекомендуемый образ для первой загрузки с microSD; в GitHub Release не включён из-за размера и доступен на OTA. Firstboot ставит `a733-drivers 1.3.3` (Chromium ANGLE-Vulkan, ffmpeg-cedar, mpv/VLC); Frigate 1.2.0 лежит в архиве драйверов и включается вручную. Статическая проверка: `PASS=37 WARN=0 FAIL=0`, `dpkg --audit` пуст. Первая загрузка именно этого образа на плате не выполнялась; USB 3.0 (0014) проверен на живой плате.
 
 ## Проверка
 
 | Компонент | Статус | Результат | Что проверено |
 |---|---|---|---|
-| patches_build | pass | Применены в образе main-20261209; MSI-X и U-Boot dc1sw1 учтены | Манифест образа Armbian от 2026-12-09 |
+| patches_build | pass | Применены в образе usb3-20261227; USB 3.0 0014, MSI-X и U-Boot dc1sw1 учтены | Манифест образа Armbian от 2026-12-27 |
+| image_verify | pass | PASS=37 WARN=0 FAIL=0; dpkg --audit пуст | verify-image.sh, образ usb3-20261227 (статически) |
+| image_boot | not_tested | Первая загрузка на плате не выполнялась | Образ usb3-20261227 |
 | drivers_selftest | pass | PASS=100 FAIL=0 WARN=0 | Распакованный архив a733-drivers 1.3.3 |
 | drivers_smoke_live | pass | PASS=28 FAIL=0 WARN=0 | GPU/VPU/NPU/WiFi/BT + Frigate (указано в манифесте 1.3.3) |
 | drivers_media | pass | 52/52 (пакетный манифест); 53/53 (исходный отчёт стенда) | mpv и VLC, dummy-вывод; H.264 1080p/4K — /dev/cedar_dev |
@@ -151,12 +155,13 @@ _H.264 1080p и 4K проверены; VPU использует /dev/cedar_dev, 
 - NPU-модели привязаны к A733 (PID0X1000003B), на T527 не подойдут.
 - 4 GiB RAM достаточно для одного контура Frigate, но без большого запаса.
 - Пакеты не трогают загрузчик и не исправляют аппаратные особенности PCIe A733.
+- Первая загрузка именно образа usb3-20261227 на плате не проверялась.
 
 ## Примечания
 
 - Размеры файлов указаны в байтах.
 - Контрольные суммы в SHA256SUMS относятся к архивам из GitHub Release.
-- Базовый образ Armbian доступен на OTA; его SHA-256 указан в манифесте.
+- Готовый образ Armbian доступен на OTA; его SHA-256 указан в манифесте.
 - Патчи рассчитаны на Armbian main accce43ec; для другой ревизии может потребоваться перебазирование.
 - Сторонние бинарные пакеты и модели распространяются по лицензиям правообладателей; см. README и NOTICE в архивах.
 

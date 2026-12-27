@@ -14,8 +14,7 @@ userpatches/kernel/archive/sun60iw2-opi-vendor/0014-a733-usb3-superspeed.patch
   [A733 USB 3.0 support v2](https://patchwork.kernel.org/series/1226301/)
   от 30.11.2026; в mainline серия не принята.
 
-Патч не входит в архив `op4pro-main-patches-2026-12-09.tar.gz` (0001–0013) и
-опубликован отдельно, как дополнение к релизу `v2026.12.26`.
+Патч входит в готовый образ `usb3-20261227`; в архив `op4pro-main-patches-2026-12-09.tar.gz` (0001–0013) он не входит и опубликован отдельно, как дополнение к релизу `v2026.12.26`.
 
 ## Что меняет
 

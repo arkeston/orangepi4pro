@@ -8,7 +8,7 @@
 `h264_cedar`.
 
 В репозитории лежат подробное описание, манифесты и распакованные патчи.
-Бинарные архивы опубликованы в **Releases**.
+Бинарные архивы опубликованы в **Releases**; готовый образ системы — в разделе [OTA](https://ota.7geo7.ru/a733/).
 
 | | |
 |---|---|
@@ -17,6 +17,7 @@
 | **Платформа** | Orange Pi 4 Pro, Allwinner A733 (`sun60iw2`), arm64 |
 | **Ядро** | `6.6.98-vendor-sun60iw2` |
 | **Базовый образ** | Armbian `main` `accce43ec` (2026-12-08) |
+| **Готовый образ** | [USB 3.0, 2026-12-27](https://ota.7geo7.ru/a733/Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_usb3-20261227.img.xz) · 1,42 ГБ · [OTA](https://ota.7geo7.ru/a733/) |
 
 ## Состав релиза
 
@@ -81,8 +82,8 @@
 **База:** vendor `linux-orangepi` `2ac08e8c7cdc28abbdc5c9a9dd812f887ae9c79f`,
 ядро `6.6.98-vendor-sun60iw2`
 
-Портированная серия **A733 USB 3.0 v2** от 30.11.2026. В архив от 2026-12-09
-не входит и опубликована отдельно. Патч поднимает USB-клоки (`usb_sys_ahb`,
+Портированная серия **A733 USB 3.0 v2** от 30.11.2026. Входит в готовый образ
+2026-12-27; в архив от 2026-12-09 не входит и опубликована отдельно. Патч поднимает USB-клоки (`usb_sys_ahb`,
 `msi_lite`, `mbus_msilite2`, `usb_u3_utmi`, `usb_u2_pipe`), включает U2 PIPE и
 U3 UTMI в combophy, добавляет `phy_calibrate()` после сброса xHCI и квирк
 `xhci-w1c-port-change-quirk` для SuperSpeed.
@@ -249,17 +250,21 @@ sleep 2; ls -l /proc/*/fd/* 2>/dev/null | grep cedar_dev
 
 ## Рекомендуемый базовый образ
 
-Готовый образ Armbian для первой загрузки с microSD:
+Готовый образ Armbian для первой загрузки с microSD (включает USB 3.0):
 
 ```text
-Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_main-20261209.img.xz
-размер: 1 312 131 944 Б
-SHA-256: 5d30486a8563de37a992bd4241cb226769e6f4cafc674cbcfcf3e967b36d0723
+Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_usb3-20261227.img.xz
+размер: 1 424 949 764 Б
+SHA-256: e3992d540993ce952a8dbd596714ddb4bdc23a938cb727db53eedc92524ab110
 ```
 
-Он доступен на [OTA](https://ota.7geo7.ru/a733/); в GitHub Release образ не
-включён из-за размера. В образе уже применены патчи `0001`–`0013`, MSI-X,
-U-Boot `dc1sw1` и расширение `a733`. Патч USB 3.0 `0014` в этот образ не входит.
+Он доступен на [OTA](https://ota.7geo7.ru/a733/); в GitHub Release образ не включён из-за размера.
+В образе применены патчи `0001`–`0014` (включая USB 3.0), MSI-X, U-Boot
+`dc1sw1` и расширение `a733`; при первой загрузке `firstboot` устанавливает
+`a733-drivers 1.3.3` (Chromium ANGLE-Vulkan, ffmpeg-cedar, mpv/VLC). Frigate 1.2.0
+входит в архив драйверов, но включается вручную. Статическая проверка образа:
+`PASS=37 WARN=0 FAIL=0`, `dpkg --audit` пуст. Первая загрузка именно этого образа
+на плате не выполнялась; USB 3.0 (патч 0014) проверен на живой плате.
 
 ## Проверка контрольных сумм
 

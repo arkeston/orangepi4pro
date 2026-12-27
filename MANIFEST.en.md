@@ -7,14 +7,15 @@
 - **Repository:** https://github.com/arkeston/orangepi4pro
 - **Release:** https://github.com/arkeston/orangepi4pro/releases/tag/v2026.12.26
 - **OTA:** https://ota.7geo7.ru/a733/
-- **Date:** 2026-12-26
+- **Date:** 2026-12-26 (image 2026-12-27)
 - **Platform:** Orange Pi 4 Pro / Allwinner A733 (sun60iw2) / arm64
 - **Kernel:** 6.6.98-vendor-sun60iw2
 
 ## Contents and features
 
 - Kernel patches 0001–0013, U-Boot dc1sw1 and HDMI PLL, a733 extension.
-- USB 3.0: patch 0014 for the vendor 6.6.98 kernel (separate file, added 2026-12-26).
+- USB 3.0: patch 0014 for the vendor 6.6.98 kernel (separate file, added 2026-12-26; included in the 2026-12-27 image).
+- 2026-12-27 microSD image: kernel 0001–0014, USB 3.0, MSI-X, a733 extension and drivers 1.3.3 via firstboot.
 - A733 drivers 1.3.3: GPU/VPU/NPU/WiFi, Chromium, ffmpeg-cedar, mpv/VLC, and Frigate 1.2.0.
 - Frigate NPU 1.2.0: YOLOv5s, YOLO11s, YOLO26s; Frigate core 0.18.2 in Docker.
 - Media 1.2.0: hardware H.264 h264_cedar in ffmpeg, mpv, and VLC.
@@ -31,7 +32,7 @@
 ### USB 3.0 — patch 0014 (2026-12-26)
 
 Backported A733 USB 3.0 v2 series for the vendor `6.6.98-vendor-sun60iw2` kernel;
-it is not included in the 0001–0013 archive or the 2026-12-09 base image.
+it is not included in the 0001–0013 archive; it is included in the 2026-12-27 image.
 
 - **Download:** https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/0014-a733-usb3-superspeed.patch
 - **Source:** https://github.com/arkeston/orangepi4pro/blob/main/patches/a733-usb3/0014-a733-usb3-superspeed.patch
@@ -123,19 +124,22 @@ _H.264 1080p and 4K were validated; the VPU uses /dev/cedar_dev, while other cod
 
 ## Base image
 
-- **File:** `Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_main-20261209.img.xz`
-- **Size:** 1312131944 B
-- **SHA-256:** `5d30486a8563de37a992bd4241cb226769e6f4cafc674cbcfcf3e967b36d0723`
-- **Kernel:** `6.6.98-vendor-sun60iw2`
-- **OTA:** https://ota.7geo7.ru/a733/Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_main-20261209.img.xz
+- **File:** `Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_usb3-20261227.img.xz`
+- **Size:** 1424949764 B
+- **SHA-256:** `e3992d540993ce952a8dbd596714ddb4bdc23a938cb727db53eedc92524ab110`
+- **Kernel:** `6.6.98-vendor-sun60iw2` (patches 0001–0014, USB 3.0)
+- **OTA:** https://ota.7geo7.ru/a733/Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_usb3-20261227.img.xz
+- **Image manifest:** https://ota.7geo7.ru/a733/op4pro-image-usb3-20261227.json
 
-Recommended image for the first microSD boot; not included in the GitHub release due to its size and available on OTA.
+Recommended image for the first microSD boot; not included in the GitHub release due to its size and available on OTA. Firstboot installs `a733-drivers 1.3.3` (Chromium ANGLE-Vulkan, ffmpeg-cedar, mpv/VLC); Frigate 1.2.0 is bundled in the drivers archive and must be enabled manually. Static check: `PASS=37 WARN=0 FAIL=0`, `dpkg --audit` clean. The first boot of this exact image on the board has not been tested; USB 3.0 (0014) was validated on the live board.
 
 ## Verification
 
 | Component | Status | Result | Scope |
 |---|---|---|---|
-| patches_build | pass | Applied in main-20261209 image; MSI-X and U-Boot dc1sw1 accounted for | Armbian image manifest dated 2026-12-09 |
+| patches_build | pass | Applied in the usb3-20261227 image; USB 3.0 0014, MSI-X and U-Boot dc1sw1 accounted for | Armbian image manifest dated 2026-12-27 |
+| image_verify | pass | PASS=37 WARN=0 FAIL=0; dpkg --audit clean | verify-image.sh, usb3-20261227 image (static) |
+| image_boot | not_tested | First boot on the board has not been tested | usb3-20261227 image |
 | drivers_selftest | pass | PASS=100 FAIL=0 WARN=0 | Unpacked a733-drivers 1.3.3 archive |
 | drivers_smoke_live | pass | PASS=28 FAIL=0 WARN=0 | GPU/VPU/NPU/WiFi/BT + Frigate (reported in the 1.3.3 manifest) |
 | drivers_media | pass | 52/52 (package manifest); 53/53 (original bench report) | mpv and VLC, dummy output; H.264 1080p/4K through /dev/cedar_dev |
@@ -151,12 +155,13 @@ Recommended image for the first microSD boot; not included in the GitHub release
 - NPU models target A733 (PID0X1000003B) and will not work on T527.
 - 4 GiB RAM is sufficient for one Frigate pipeline but leaves little headroom.
 - The packages do not touch the bootloader and do not fix A733 PCIe hardware quirks.
+- The first boot of the usb3-20261227 image on the board has not been tested.
 
 ## Notes
 
 - File sizes are in bytes.
 - SHA256SUMS covers the archives attached to the GitHub Release.
-- The Armbian base image is available on OTA; its SHA-256 is in the manifest.
+- The ready Armbian image is available on OTA; its SHA-256 is in the manifest.
 - The patches target Armbian main accce43ec; another revision may require rebasing.
 - Third-party binary packages and models are distributed under their owners' licenses; see README and NOTICE inside the archives.
 

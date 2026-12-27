@@ -23,15 +23,19 @@
     "base_os": "Armbian 26.11.0-trunk / Debian 13 trixie"
   },
   "base_image": {
-    "file": "Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_main-20261209.img.xz",
-    "size_bytes": 1312131944,
-    "sha256": "5d30486a8563de37a992bd4241cb226769e6f4cafc674cbcfcf3e967b36d0723",
+    "file": "Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_usb3-20261227.img.xz",
+    "size_bytes": 1424949764,
+    "sha256": "e3992d540993ce952a8dbd596714ddb4bdc23a938cb727db53eedc92524ab110",
     "armbian_commit": "accce43ec5cff7337e84c8df44fe2834d49c70ab",
     "kernel": "6.6.98-vendor-sun60iw2",
-    "ota_url": "https://ota.7geo7.ru/a733/Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_main-20261209.img.xz",
-    "sha256_url": "https://ota.7geo7.ru/a733/Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_main-20261209.img.xz.sha256",
+    "ota_url": "https://ota.7geo7.ru/a733/Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_usb3-20261227.img.xz",
+    "sha256_url": "https://ota.7geo7.ru/a733/Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_usb3-20261227.img.xz.sha256",
     "included_in_github_release": false,
-    "note": "Recommended image for the first microSD boot; not included in the GitHub release due to its size and available on OTA."
+    "note": "Recommended ready image for the first microSD boot; not included in the GitHub release due to its size and available on OTA. Includes kernel 0001–0014 (USB 3.0), MSI-X, U-Boot dc1sw1 and the a733 extension; firstboot installs a733-drivers 1.3.3 (Chromium ANGLE-Vulkan, ffmpeg-cedar, mpv/VLC). Frigate 1.2.0 is bundled in the drivers archive and must be enabled manually. Static check: PASS=37 WARN=0 FAIL=0, dpkg --audit clean. The first boot of this exact image on the board has not been tested.",
+    "date": "2026-12-27",
+    "image_manifest_url": "https://ota.7geo7.ru/a733/op4pro-image-usb3-20261227.json",
+    "usb3_patch": "0014-a733-usb3-superspeed.patch",
+    "included_drivers": "a733-drivers-1.3.3.tar.gz"
   },
   "sources": [
     {
@@ -75,10 +79,11 @@
   "summary": "Armbian patches, A733 drivers, Frigate + NPU integration, and the ffmpeg / mpv / VLC media stack with h264_cedar for Orange Pi 4 Pro.",
   "highlights": [
     "Kernel patches 0001–0013, U-Boot dc1sw1 and HDMI PLL, a733 extension.",
+    "2026-12-27 microSD image: kernel 0001–0014, USB 3.0, MSI-X, a733 extension and drivers 1.3.3 via firstboot.",
     "A733 drivers 1.3.3: GPU/VPU/NPU/WiFi, Chromium, ffmpeg-cedar, mpv/VLC, and Frigate 1.2.0.",
     "Frigate NPU 1.2.0: YOLOv5s, YOLO11s, YOLO26s; Frigate core 0.18.2 in Docker.",
     "Media 1.2.0: hardware H.264 h264_cedar in ffmpeg, mpv, and VLC.",
-    "USB 3.0: patch 0014 for the vendor 6.6.98 kernel (separate file, added 2026-12-26)."
+    "USB 3.0: patch 0014 for the vendor 6.6.98 kernel (separate file, added 2026-12-26; included in the 2026-12-27 image)."
   ],
   "artifacts": [
     {
@@ -278,14 +283,14 @@
       "download_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/0014-a733-usb3-superspeed.patch",
       "sha256_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/0014-a733-usb3-superspeed.patch.sha256",
       "mirror_url": null,
-      "description": "Backported A733 USB 3.0 v2 series for the vendor 6.6.98-vendor-sun60iw2 kernel; not included in the 0001–0013 archive.",
+      "description": "Backported A733 USB 3.0 v2 series for the vendor 6.6.98-vendor-sun60iw2 kernel; included in the 2026-12-27 image and not included in the 0001–0013 archive.",
       "highlights": [
         "usbc2 clocks: usb_sys_ahb, msi_lite, mbus_msilite2, usb_u3_utmi, usb_u2_pipe.",
         "combophy: U2 PIPE and U3 UTMI for the both mode; phy_calibrate() after the xHCI reset.",
         "xHCI quirk xhci-w1c-port-change-quirk for SuperSpeed.",
         "Tested: Orange Pi 4 Pro, USB 3.0 SuperSpeed Plus Gen 2x1, Netac 10000M, UAS, 212 MB/s."
       ],
-      "note": "The file is attached to Release v2026.12.26 separately; it is not included in the 2026-12-09 base image or the 0001–0013 archive. Install it under userpatches/kernel/archive/sun60iw2-opi-vendor/.",
+      "note": "The file is attached to Release v2026.12.26 separately; it is not included in the 0001–0013 archive, but it is included in the 2026-12-27 image. Install it under userpatches/kernel/archive/sun60iw2-opi-vendor/.",
       "details": {
         "base": "linux-orangepi 2ac08e8c7cdc28abbdc5c9a9dd812f887ae9c79f",
         "kernel": "6.6.98-vendor-sun60iw2",
@@ -298,8 +303,20 @@
     {
       "id": "patches_build",
       "status": "pass",
-      "value": "Applied in main-20261209 image; MSI-X and U-Boot dc1sw1 accounted for",
-      "scope": "Armbian image manifest dated 2026-12-09"
+      "value": "Applied in the usb3-20261227 image; USB 3.0 0014, MSI-X and U-Boot dc1sw1 accounted for",
+      "scope": "Armbian image manifest dated 2026-12-27"
+    },
+    {
+      "id": "image_verify",
+      "status": "pass",
+      "value": "PASS=37 WARN=0 FAIL=0; dpkg --audit clean",
+      "scope": "verify-image.sh, usb3-20261227 image (static)"
+    },
+    {
+      "id": "image_boot",
+      "status": "not_tested",
+      "value": "First boot on the board has not been tested",
+      "scope": "usb3-20261227 image"
     },
     {
       "id": "drivers_selftest",
@@ -345,14 +362,16 @@
     "10-bit H.264 through the VPU is returned as 8-bit NV12 and is not bit-exact.",
     "NPU models target A733 (PID0X1000003B) and will not work on T527.",
     "4 GiB RAM is sufficient for one Frigate pipeline but leaves little headroom.",
-    "The packages do not touch the bootloader and do not fix A733 PCIe hardware quirks."
+    "The packages do not touch the bootloader and do not fix A733 PCIe hardware quirks.",
+    "The first boot of the usb3-20261227 image on the board has not been tested."
   ],
   "notes": [
     "File sizes are in bytes.",
     "SHA256SUMS covers the archives attached to the GitHub Release.",
-    "The Armbian base image is available on OTA; its SHA-256 is in the manifest.",
+    "The ready Armbian image is available on OTA; its SHA-256 is in the manifest.",
     "The patches target Armbian main accce43ec; another revision may require rebasing.",
     "Third-party binary packages and models are distributed under their owners' licenses; see README and NOTICE inside the archives.",
-    "USB 3.0 patch 0014 is not included in op4pro-main-patches-2026-12-09.tar.gz and is published as a separate file."
+    "USB 3.0 patch 0014 is not part of the op4pro-main-patches-2026-12-09.tar.gz archive; it is published separately and included in the 2026-12-27 image.",
+    "The first boot of the usb3-20261227 image on the board has not been tested."
   ]
 }

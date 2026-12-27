@@ -8,7 +8,7 @@ A733 (`sun60iw2`): Armbian kernel and U-Boot patches, GPU/VPU/NPU/Wi-Fi drivers,
 the hardware H.264 decoder `h264_cedar`.
 
 This repository contains the detailed documentation, manifests, and unpacked
-patches. Binary archives are published under **Releases**.
+patches. Binary archives are published under **Releases**; the ready system image is in the [OTA](https://ota.7geo7.ru/a733/) section.
 
 | | |
 |---|---|
@@ -17,6 +17,7 @@ patches. Binary archives are published under **Releases**.
 | **Platform** | Orange Pi 4 Pro, Allwinner A733 (`sun60iw2`), arm64 |
 | **Kernel** | `6.6.98-vendor-sun60iw2` |
 | **Base image** | Armbian `main` `accce43ec` (2026-12-08) |
+| **Ready image** | [USB 3.0, 2026-12-27](https://ota.7geo7.ru/a733/Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_usb3-20261227.img.xz) · 1.42 GB · [OTA](https://ota.7geo7.ru/a733/) |
 
 ## Release contents
 
@@ -83,8 +84,8 @@ and audit input for Armbian.
 **Base:** vendor `linux-orangepi` `2ac08e8c7cdc28abbdc5c9a9dd812f887ae9c79f`,
 kernel `6.6.98-vendor-sun60iw2`
 
-Backported **A733 USB 3.0 v2** series (2026-11-30). It is not part of the
-2026-12-09 archive and is published separately. The patch enables the USB
+Backported **A733 USB 3.0 v2** series (2026-11-30). It is included in the
+2026-12-27 image; it is not part of the 2026-12-09 archive and is published separately. The patch enables the USB
 clocks (`usb_sys_ahb`, `msi_lite`, `mbus_msilite2`, `usb_u3_utmi`,
 `usb_u2_pipe`), turns on U2 PIPE and U3 UTMI in the combophy, calls
 `phy_calibrate()` after the xHCI reset, and adds the
@@ -252,18 +253,22 @@ Limitations:
 
 ## Recommended base image
 
-An Armbian image suitable for the first microSD boot:
+An Armbian image suitable for the first microSD boot (includes USB 3.0):
 
 ```text
-Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_main-20261209.img.xz
-size: 1,312,131,944 B
-SHA-256: 5d30486a8563de37a992bd4241cb226769e6f4cafc674cbcfcf3e967b36d0723
+Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_usb3-20261227.img.xz
+size: 1,424,949,764 B
+SHA-256: e3992d540993ce952a8dbd596714ddb4bdc23a938cb727db53eedc92524ab110
 ```
 
-It is available on [OTA](https://ota.7geo7.ru/a733/); the GitHub release does
-not include the image because of its size. The image already contains patches
-`0001`–`0013`, MSI-X, U-Boot `dc1sw1`, and the `a733` extension. The USB 3.0
-patch `0014` is not included in this image.
+It is available on [OTA](https://ota.7geo7.ru/a733/); the GitHub release does not include the image
+because of its size. The image applies patches `0001`–`0014` (including USB 3.0),
+MSI-X, U-Boot `dc1sw1`, and the `a733` extension; on first boot `firstboot`
+installs `a733-drivers 1.3.3` (Chromium ANGLE-Vulkan, ffmpeg-cedar, mpv/VLC).
+Frigate 1.2.0 is bundled in the drivers archive but must be enabled manually.
+Static image check: `PASS=37 WARN=0 FAIL=0`, `dpkg --audit` clean. The first boot
+of this exact image on the board has not been tested; USB 3.0 (patch 0014) was
+validated on the live board.
 
 ## Verifying checksums
 

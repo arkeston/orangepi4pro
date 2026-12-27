@@ -23,15 +23,19 @@
     "base_os": "Armbian 26.11.0-trunk / Debian 13 trixie"
   },
   "base_image": {
-    "file": "Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_main-20261209.img.xz",
-    "size_bytes": 1312131944,
-    "sha256": "5d30486a8563de37a992bd4241cb226769e6f4cafc674cbcfcf3e967b36d0723",
+    "file": "Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_usb3-20261227.img.xz",
+    "size_bytes": 1424949764,
+    "sha256": "e3992d540993ce952a8dbd596714ddb4bdc23a938cb727db53eedc92524ab110",
     "armbian_commit": "accce43ec5cff7337e84c8df44fe2834d49c70ab",
     "kernel": "6.6.98-vendor-sun60iw2",
-    "ota_url": "https://ota.7geo7.ru/a733/Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_main-20261209.img.xz",
-    "sha256_url": "https://ota.7geo7.ru/a733/Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_main-20261209.img.xz.sha256",
+    "ota_url": "https://ota.7geo7.ru/a733/Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_usb3-20261227.img.xz",
+    "sha256_url": "https://ota.7geo7.ru/a733/Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_usb3-20261227.img.xz.sha256",
     "included_in_github_release": false,
-    "note": "Рекомендуемый образ для первой загрузки с microSD; в GitHub Release не включён из-за размера и доступен на OTA."
+    "note": "Рекомендуемый готовый образ для первой загрузки с microSD; в GitHub Release не включён из-за размера и доступен на OTA. Включает ядро 0001–0014 (USB 3.0), MSI-X, U-Boot dc1sw1 и a733 extension; firstboot ставит a733-drivers 1.3.3 (Chromium ANGLE-Vulkan, ffmpeg-cedar, mpv/VLC). Frigate 1.2.0 входит в архив драйверов и включается вручную. Статическая проверка: PASS=37 WARN=0 FAIL=0, dpkg --audit пуст. Первая загрузка именно этого образа на плате не выполнялась.",
+    "date": "2026-12-27",
+    "image_manifest_url": "https://ota.7geo7.ru/a733/op4pro-image-usb3-20261227.json",
+    "usb3_patch": "0014-a733-usb3-superspeed.patch",
+    "included_drivers": "a733-drivers-1.3.3.tar.gz"
   },
   "sources": [
     {
@@ -75,10 +79,11 @@
   "summary": "Патчи Armbian, драйверы A733, интеграция Frigate + NPU и медиастек ffmpeg / mpv / VLC с h264_cedar для Orange Pi 4 Pro.",
   "highlights": [
     "Патчи ядра 0001–0013, U-Boot dc1sw1 и HDMI PLL, расширение a733.",
+    "Образ 2026-12-27 для microSD: ядро 0001–0014, USB 3.0, MSI-X, a733 extension и драйверы 1.3.3 через firstboot.",
     "Драйверы A733 1.3.3: GPU/VPU/NPU/WiFi, Chromium, ffmpeg-cedar, mpv/VLC и Frigate 1.2.0.",
     "Frigate NPU 1.2.0: модели YOLOv5s, YOLO11s и YOLO26s; Frigate core 0.18.2 в Docker.",
     "Media 1.2.0: аппаратный H.264 h264_cedar в ffmpeg, mpv и VLC.",
-    "USB 3.0: патч 0014 для vendor-ядра 6.6.98 (отдельный файл, добавлен 26.12.2026)."
+    "USB 3.0: патч 0014 для vendor-ядра 6.6.98 (отдельный файл, добавлен 26.12.2026; входит в образ 2026-12-27)."
   ],
   "artifacts": [
     {
@@ -278,14 +283,14 @@
       "download_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/0014-a733-usb3-superspeed.patch",
       "sha256_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/0014-a733-usb3-superspeed.patch.sha256",
       "mirror_url": null,
-      "description": "Портированная серия A733 USB 3.0 v2 для vendor-ядра 6.6.98-vendor-sun60iw2; в архив 0001–0013 не входит.",
+      "description": "Портированная серия A733 USB 3.0 v2 для vendor-ядра 6.6.98-vendor-sun60iw2; входит в готовый образ 2026-12-27 и не входит в архив 0001–0013.",
       "highlights": [
         "Клоки usbc2: usb_sys_ahb, msi_lite, mbus_msilite2, usb_u3_utmi, usb_u2_pipe.",
         "combophy: U2 PIPE и U3 UTMI для режима both; phy_calibrate() после сброса xHCI.",
         "xHCI-квирк xhci-w1c-port-change-quirk для SuperSpeed.",
         "Проверено: Orange Pi 4 Pro, USB 3.0 SuperSpeed Plus Gen 2x1, Netac 10000M, UAS, 212 МБ/с."
       ],
-      "note": "Файл добавлен в Release v2026.12.26 отдельно; в базовый образ 2026-12-09 и в архив 0001–0013 не входит. Установка — в userpatches/kernel/archive/sun60iw2-opi-vendor/.",
+      "note": "Файл добавлен в Release v2026.12.26 отдельно; в архив 0001–0013 не входит, но включён в готовый образ 2026-12-27. Установка — в userpatches/kernel/archive/sun60iw2-opi-vendor/.",
       "details": {
         "base": "linux-orangepi 2ac08e8c7cdc28abbdc5c9a9dd812f887ae9c79f",
         "kernel": "6.6.98-vendor-sun60iw2",
@@ -298,8 +303,20 @@
     {
       "id": "patches_build",
       "status": "pass",
-      "value": "Применены в образе main-20261209; MSI-X и U-Boot dc1sw1 учтены",
-      "scope": "Манифест образа Armbian от 2026-12-09"
+      "value": "Применены в образе usb3-20261227; USB 3.0 0014, MSI-X и U-Boot dc1sw1 учтены",
+      "scope": "Манифест образа Armbian от 2026-12-27"
+    },
+    {
+      "id": "image_verify",
+      "status": "pass",
+      "value": "PASS=37 WARN=0 FAIL=0; dpkg --audit пуст",
+      "scope": "verify-image.sh, образ usb3-20261227 (статически)"
+    },
+    {
+      "id": "image_boot",
+      "status": "not_tested",
+      "value": "Первая загрузка на плате не выполнялась",
+      "scope": "Образ usb3-20261227"
     },
     {
       "id": "drivers_selftest",
@@ -345,14 +362,16 @@
     "H.264 10-bit через VPU отдаётся как 8-bit NV12 и не является bit-exact.",
     "NPU-модели привязаны к A733 (PID0X1000003B), на T527 не подойдут.",
     "4 GiB RAM достаточно для одного контура Frigate, но без большого запаса.",
-    "Пакеты не трогают загрузчик и не исправляют аппаратные особенности PCIe A733."
+    "Пакеты не трогают загрузчик и не исправляют аппаратные особенности PCIe A733.",
+    "Первая загрузка именно образа usb3-20261227 на плате не проверялась."
   ],
   "notes": [
     "Размеры файлов указаны в байтах.",
     "Контрольные суммы в SHA256SUMS относятся к архивам из GitHub Release.",
-    "Базовый образ Armbian доступен на OTA; его SHA-256 указан в манифесте.",
+    "Готовый образ Armbian доступен на OTA; его SHA-256 указан в манифесте.",
     "Патчи рассчитаны на Armbian main accce43ec; для другой ревизии может потребоваться перебазирование.",
     "Сторонние бинарные пакеты и модели распространяются по лицензиям правообладателей; см. README и NOTICE в архивах.",
-    "Патч USB 3.0 0014 не входит в архив op4pro-main-patches-2026-12-09.tar.gz и опубликован отдельным файлом."
+    "Патч USB 3.0 0014 не входит в архив op4pro-main-patches-2026-12-09.tar.gz, опубликован отдельным файлом и включён в образ 2026-12-27.",
+    "Первая загрузка образа usb3-20261227 на плате не проверялась."
   ]
 }
