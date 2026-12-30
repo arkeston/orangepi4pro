@@ -99,6 +99,8 @@ Netac определяется как `10000M`, UAS, чтение 512 MiB — о
 **База:** vendor `u-boot-orangepi`, ветка `v2018.05-sun60iw2`, коммит
 `b791be842935b27268ae3d00e943a9075495f30a`
 
+**PR в vendor U-Boot:** https://github.com/orangepi-xunlong/u-boot-orangepi/pull/26
+
 На обычной загрузке U-Boot больше не перезаписывает SPI `boot_param`:
 в `sunxi_spi.c` и `sunxi_spif.c` вызов `update_boot_param()` оставлен
 только для product-режимов USB/card. Штатная запись пересобирала

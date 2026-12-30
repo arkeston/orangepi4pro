@@ -102,6 +102,8 @@ Installation and details: [patches/a733-usb3/README.md](patches/a733-usb3/README
 **Base:** vendor `u-boot-orangepi`, branch `v2018.05-sun60iw2`, commit
 `b791be842935b27268ae3d00e943a9075495f30a`
 
+**Upstream PR:** https://github.com/orangepi-xunlong/u-boot-orangepi/pull/26
+
 On a normal boot U-Boot no longer rewrites the SPI `boot_param`: the
 `update_boot_param()` call in `sunxi_spi.c` and `sunxi_spif.c` is kept only
 for USB/card product modes. The vendor write rebuilt the 2048-byte block
