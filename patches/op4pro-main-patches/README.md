@@ -5,6 +5,9 @@
 
 > **USB 3.0:** патч `0014-a733-usb3-superspeed.patch` (26.12.2026) добавлен
 > отдельно и в этот архив не входит. См. [`../a733-usb3/`](../a733-usb3/).
+>
+> **U-Boot 0004:** патч `0004-spi-sunxi-do-not-update-bootparam-on-normal-boot.patch`
+> (30.12.2026) добавлен отдельно в `u-boot/` и в этот архив не входит.
 
 ## Kernel (`kernel/`)
 
@@ -20,6 +23,8 @@ MSI-X в main уже есть (0013): `MSI_FLAG_PCI_MSIX` для sunxi PCIe.
 
 - `0001-orangepi4pro-pcie-3v3-dc1sw1.patch` — питание M.2 от dc1sw1.
 - `0003-video-sunxi-hdmi-top-phy-...patch` — HDMI PLL.
+- `0004-spi-sunxi-do-not-update-bootparam-on-normal-boot.patch` — не
+  перезаписывать SPI boot_param на обычной загрузке (отдельно, 30.12.2026).
 
 ## a733 extension (`userpatches/`)
 

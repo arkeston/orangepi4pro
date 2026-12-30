@@ -92,6 +92,27 @@ U3 UTMI в combophy, добавляет `phy_calibrate()` после сброс�
 Netac определяется как `10000M`, UAS, чтение 512 MiB — около 212 МБ/с.
 Подробности и установка: [patches/a733-usb3/README.md](patches/a733-usb3/README.md).
 
+### U-Boot — патч 0004 (30.12.2026)
+
+**Файл:** [`0004-spi-sunxi-do-not-update-bootparam-on-normal-boot.patch`](patches/op4pro-main-patches/u-boot/0004-spi-sunxi-do-not-update-bootparam-on-normal-boot.patch)  
+**SHA-256:** `291073c0649ce56f1678579efacd6fc76d99699c0d75fc9bc23532c0a5d8e686`  
+**База:** vendor `u-boot-orangepi`, ветка `v2018.05-sun60iw2`, коммит
+`b791be842935b27268ae3d00e943a9075495f30a`
+
+На обычной загрузке U-Boot больше не перезаписывает SPI `boot_param`:
+в `sunxi_spi.c` и `sunxi_spif.c` вызов `update_boot_param()` оставлен
+только для product-режимов USB/card. Штатная запись пересобирала
+2048-байтовый блок с нуля, теряла `chipid`/`boot0_checksum` и могла затереть
+boot0-копию по `0x3f000`; следующий boot0 писал `boot param - magic error`
+и снова тратил около 5 с на тренировку DRAM. Тренировка SPI в RAM
+сохраняется, запрещена только запись во флеш.
+
+Проверено на Orange Pi 4 Pro (A733) тремя загрузками без SD: `boot_param`
+остаётся валидным, ошибок magic и SPI-записи нет, `DRAM ...` →
+`Training result` — 0.137 с. Патч добавлен 30.12.2026; в архив
+`op4pro-main-patches-2026-12-09.tar.gz` он не входит, архив опубликован
+2026-12-09.
+
 ## 2. Драйверы A733 — 1.3.3
 
 **Архив:** `a733-drivers-1.3.3.tar.gz`  
@@ -289,6 +310,7 @@ sha256sum -c SHA256SUMS
 |---|---|
 | Armbian `main` | `accce43ec5cff7337e84c8df44fe2834d49c70ab` |
 | `linux-orangepi` | `2ac08e8c7cdc28abbdc5c9a9dd812f887ae9c79f` |
+| `u-boot-orangepi` | `b791be842935b27268ae3d00e943a9075495f30a` (`v2018.05-sun60iw2`) |
 | `rk-rootfs-build` | `7b6d78d4f5eaefd5456777fbea5057a0876e8f4d` |
 | `jonas5` (Armbian OP4Pro) | `5a91c44bedc5c3b9a4c231b62997dea1dd2dc2fc` |
 | Radxa AWNPU Model Zoo | v0.9.0 |

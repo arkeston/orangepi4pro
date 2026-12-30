@@ -1,0 +1,93 @@
+From 24f2eb0adb1fe06436b65a6bfe05cead9b4dbef7 Mon Sep 17 00:00:00 2001
+From: arkeston <arkeston@mail.ru>
+Date: Wed, 30 Dec 2026 11:28:36 +0000
+Subject: [PATCH] spi: sunxi: do not rewrite boot_param on normal boot
+
+The vendor SPI flash setup calls update_boot_param() from
+sunxi_set_right_delay_para() and spif_set_right_delay_para() whenever
+the boot_param magic or the sample delay looks invalid.
+update_boot_param() rebuilds the 2048-byte block from scratch, which
+drops chipid and boot0_checksum. The write at 0x3f800 is an unaligned
+4 KiB read-modify-write and can erase the boot0-side copy at 0x3f000.
+If U-Boot cannot read the block with the current sample delay, it
+retrains the delay in RAM. When no window is found, right_sample_delay
+stays at the 0xaaaaffff sentinel and update_boot_param() writes that
+sentinel to the flash. On the next boot boot0 reports "boot param -
+magic error" and retrains DRAM for about five seconds.
+
+The SPI boot_param is owned by boot0. A normal boot only needs to read
+it, so keep the RAM tuning but skip update_boot_param() when
+get_boot_work_mode() == WORK_MODE_BOOT. USB/card product modes keep the
+existing update behavior.
+
+Tested on Orange Pi 4 Pro (A733) with vendor source commit b791be842935
+("sun60iw2: fix nvme boot and update logo config") over three boots
+without an SD card and with the Linux repair service disabled: no
+boot_param magic errors, no SPI write warnings, the bootparam stayed
+valid, and the boot0 training interval was 0.137 s (about 5.04 s with a
+corrupted block).
+
+Signed-off-by: arkeston <arkeston@mail.ru>
+---
+ drivers/spi/sunxi_spi.c  | 11 +++++++++--
+ drivers/spi/sunxi_spif.c | 11 +++++++++--
+ 2 files changed, 18 insertions(+), 4 deletions(-)
+
+diff --git a/drivers/spi/sunxi_spi.c b/drivers/spi/sunxi_spi.c
+index 18713919..ba4adcf3 100755
+--- a/drivers/spi/sunxi_spi.c
++++ b/drivers/spi/sunxi_spi.c
+@@ -1585,13 +1585,20 @@ int sunxi_set_right_delay_para(struct mtd_info *mtd)
+ 				(const char *)SPINOR_BOOT_PARAM_MAGIC,
+ 				sizeof(boot_info->magic))) {
+ 		boot_try_delay_param(mtd, boot_info);
+-		if (update_boot_param(nor))
++		/*
++		 * On a normal boot U-Boot must not rewrite the SPI boot_param.
++		 * The block is owned by boot0; the vendor write path rebuilds it
++		 * without chipid/boot0_checksum and can erase the boot0 copy.
++		 */
++		if (get_boot_work_mode() != WORK_MODE_BOOT &&
++		    update_boot_param(nor))
+ 			printf("update boot param error\n");
+ 	}
+ 
+ 	if (boot_info->sample_delay == SAMP_MODE_DL_DEFAULT) {
+ 		boot_try_delay_param(mtd, boot_info);
+-		if (update_boot_param(nor))
++		if (get_boot_work_mode() != WORK_MODE_BOOT &&
++		    update_boot_param(nor))
+ 			printf("update boot param error\n");
+ 	}
+ 
+diff --git a/drivers/spi/sunxi_spif.c b/drivers/spi/sunxi_spif.c
+index 5fed4b25..e4a834ed 100644
+--- a/drivers/spi/sunxi_spif.c
++++ b/drivers/spi/sunxi_spif.c
+@@ -1083,14 +1083,21 @@ int spif_set_right_delay_para(struct mtd_info *mtd)
+ 				sizeof(boot_info->magic))) {
+ 		printf("boot param magic error\n");
+ 		spif_boot_try_delay_param(mtd, boot_info);
+-		if (update_boot_param(nor))
++		/*
++		 * Normal boot must leave boot0's SPI boot_param alone; the
++		 * vendor update path destroys chipid/boot0_checksum and may
++		 * erase the boot0-side copy.
++		 */
++		if (get_boot_work_mode() != WORK_MODE_BOOT &&
++		    update_boot_param(nor))
+ 			printf("update boot param error\n");
+ 	}
+ 
+ 	if (boot_info->sample_delay == SAMP_MODE_DL_DEFAULT) {
+ 		printf("boot smple delay error\n");
+ 		spif_boot_try_delay_param(mtd, boot_info);
+-		if (update_boot_param(nor))
++		if (get_boot_work_mode() != WORK_MODE_BOOT &&
++		    update_boot_param(nor))
+ 			printf("update boot param error\n");
+ 	}
+ 
+-- 
+2.39.5
+

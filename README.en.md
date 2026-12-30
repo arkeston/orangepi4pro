@@ -95,6 +95,26 @@ Tested on Orange Pi 4 Pro on 2026-12-26: USB 3.0 SuperSpeed Plus Gen 2x1,
 Netac is detected at `10000M` over UAS, 512 MiB read at about 212 MB/s.
 Installation and details: [patches/a733-usb3/README.md](patches/a733-usb3/README.md).
 
+### U-Boot — patch 0004 (2026-12-30)
+
+**File:** [`0004-spi-sunxi-do-not-update-bootparam-on-normal-boot.patch`](patches/op4pro-main-patches/u-boot/0004-spi-sunxi-do-not-update-bootparam-on-normal-boot.patch)  
+**SHA-256:** `291073c0649ce56f1678579efacd6fc76d99699c0d75fc9bc23532c0a5d8e686`  
+**Base:** vendor `u-boot-orangepi`, branch `v2018.05-sun60iw2`, commit
+`b791be842935b27268ae3d00e943a9075495f30a`
+
+On a normal boot U-Boot no longer rewrites the SPI `boot_param`: the
+`update_boot_param()` call in `sunxi_spi.c` and `sunxi_spif.c` is kept only
+for USB/card product modes. The vendor write rebuilt the 2048-byte block
+from scratch, dropped `chipid`/`boot0_checksum`, and could erase the boot0
+copy at `0x3f000`; the next boot0 printed `boot param - magic error` and
+spent about 5 s retraining DRAM. The SPI tuning in RAM is kept; only the
+flash write is skipped.
+
+Tested on Orange Pi 4 Pro (A733) over three boots without SD: `boot_param`
+stayed valid, there were no magic or SPI write errors, and `DRAM ...` →
+`Training result` was 0.137 s. Added on 2026-12-30; it is not part of the
+`op4pro-main-patches-2026-12-09.tar.gz` archive published on 2026-12-09.
+
 ## 2. A733 drivers — 1.3.3
 
 **Archive:** `a733-drivers-1.3.3.tar.gz`  
@@ -293,6 +313,7 @@ Full values:
 |---|---|
 | Armbian `main` | `accce43ec5cff7337e84c8df44fe2834d49c70ab` |
 | `linux-orangepi` | `2ac08e8c7cdc28abbdc5c9a9dd812f887ae9c79f` |
+| `u-boot-orangepi` | `b791be842935b27268ae3d00e943a9075495f30a` (`v2018.05-sun60iw2`) |
 | `rk-rootfs-build` | `7b6d78d4f5eaefd5456777fbea5057a0876e8f4d` |
 | `jonas5` (Armbian OP4Pro) | `5a91c44bedc5c3b9a4c231b62997dea1dd2dc2fc` |
 | Radxa AWNPU Model Zoo | v0.9.0 |
