@@ -1,0 +1,35 @@
+--- a/bsp/drivers/drm/sunxi_drm_hdmi.c
++++ b/bsp/drivers/drm/sunxi_drm_hdmi.c
+@@ -1399,14 +1399,16 @@
+ 
+ static int _sunxi_drv_hdmi_hpd_plugout(struct sunxi_drm_hdmi *hdmi)
+ {
+-	int ret = 0;
+-
+ 	hdmi_inf("hdmi drv detect hpd disconnect\n");
+ 
+-	/* clean drm info */
+-	hdmi->hdmi_ctrl.drm_enable   = 0x0;
+-	hdmi->hdmi_ctrl.drm_mode_set = 0x0;
+-	memset(&hdmi->drm_mode, 0x0, sizeof(struct drm_display_mode));
++	/*
++	 * Do not disable the HDMI output here. HPD disconnect is only a
++	 * notification, and userspace may not have processed it before HPD
++	 * reconnects. If the CRTC is still enabled, DRM will not issue
++	 * atomic_enable again, so disabling the output here leaves the sink
++	 * without a signal. DRM core disables the encoder through
++	 * atomic_disable when it actually handles the disconnect.
++	 */
+ 
+ 	hdmi->hdmi_ctrl.drv_pixel_format_cap  = 0x0;
+ 	hdmi->hdmi_ctrl.drv_dynamic_range_cap = 0x0;
+@@ -1417,9 +1419,6 @@
+ 	drm_edid_free(hdmi->hdmi_ctrl.drv_edid_data);
+ #endif
+ 	hdmi->hdmi_ctrl.drv_edid_data = NULL;
+-	ret = _sunxi_drv_hdmi_disable(hdmi);
+-	if (ret != 0)
+-		hdmi_err("sunxi hdmi driver disable failed when plugout.\n");
+ 
+ 	return 0;
+ }

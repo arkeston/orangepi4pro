@@ -1,0 +1,15 @@
+diff --git a/arch/arm/dts/board-uboot.dts b/arch/arm/dts/board-uboot.dts
+index bdeaa102..67ce1b16 100644
+--- a/arch/arm/dts/board-uboot.dts
++++ b/arch/arm/dts/board-uboot.dts
+@@ -673,8 +673,8 @@
+ };
+ 
+ &pcie_rc {
+-	pcie1v8_supply = "dldo2";
+-	pcie3v3_supply = "dc1sw2";
++	pcie1v8_supply = "bldo1";
++	pcie3v3_supply = "dc1sw1";
+ 	status = "okay";
+ };
+ 

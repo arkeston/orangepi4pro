@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
-  "generated": "2026-12-27",
+  "generated": "2027-01-01",
   "release": {
-    "id": "v2026.12.26",
-    "date": "2026-12-26",
+    "id": "v2027.01.01",
+    "date": "2027-01-01",
     "repository": "https://github.com/arkeston/orangepi4pro",
-    "url": "https://github.com/arkeston/orangepi4pro/releases/tag/v2026.12.26",
+    "url": "https://github.com/arkeston/orangepi4pro/releases/tag/v2027.01.01",
     "ota_mirror": "https://ota.7geo7.ru/a733/",
-    "asset_base_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26"
+    "asset_base_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2027.01.01"
   },
   "product": {
     "name": "Orange Pi 4 Pro",
@@ -20,33 +20,38 @@
     "wifi_bt": "AIC8800D80",
     "tested_ram_gib": 4,
     "kernel": "6.6.98-vendor-sun60iw2",
-    "base_os": "Armbian 26.11.0-trunk / Debian 13 trixie"
+    "base_os": "Armbian 27.02.0-trunk / Debian 13 trixie"
   },
   "base_image": {
-    "file": "Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_usb3-20261227.img.xz",
-    "size_bytes": 1424949764,
-    "sha256": "e3992d540993ce952a8dbd596714ddb4bdc23a938cb727db53eedc92524ab110",
-    "armbian_commit": "accce43ec5cff7337e84c8df44fe2834d49c70ab",
+    "file": "Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_hdmi-20270101.img.xz",
+    "size_bytes": 1509154080,
+    "sha256": "e5c1935284762776352bceb0d90faacfaf3f325e9ae8f06cdd452b014fb2a0ee",
+    "armbian_commit": "1683d47ab24e04b15ae5461ddf0f3237652b20dc",
+    "armbian_date": "2027-01-01",
     "kernel": "6.6.98-vendor-sun60iw2",
-    "ota_url": "https://ota.7geo7.ru/a733/Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_usb3-20261227.img.xz",
-    "sha256_url": "https://ota.7geo7.ru/a733/Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_usb3-20261227.img.xz.sha256",
+    "ota_url": "https://ota.7geo7.ru/a733/Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_hdmi-20270101.img.xz",
+    "sha256_url": "https://ota.7geo7.ru/a733/Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_hdmi-20270101.img.xz.sha256",
+    "image_manifest_url": "https://ota.7geo7.ru/a733/op4pro-image-hdmi-20270101.json",
     "included_in_github_release": false,
-    "note": "Recommended ready image for the first microSD boot; not included in the GitHub release due to its size and available on OTA. Includes kernel 0001–0014 (USB 3.0), MSI-X, U-Boot dc1sw1 and the a733 extension; firstboot installs a733-drivers 1.3.3 (Chromium ANGLE-Vulkan, ffmpeg-cedar, mpv/VLC). Frigate 1.2.0 is bundled in the drivers archive and must be enabled manually. Static check: PASS=37 WARN=0 FAIL=0, dpkg --audit clean. The first boot of this exact image on the board has not been tested.",
-    "date": "2026-12-27",
-    "image_manifest_url": "https://ota.7geo7.ru/a733/op4pro-image-usb3-20261227.json",
-    "usb3_patch": "0014-a733-usb3-superspeed.patch",
-    "included_drivers": "a733-drivers-1.3.3.tar.gz"
+    "included_drivers": "a733-drivers-1.4.0.tar.gz",
+    "note": "Recommended image for first microSD boot; not included in the GitHub Release because of size and available on OTA. Includes kernel 0001–0027, U-Boot 0001/0003/0004, HDMI HPD 0027, USB 3.0 0026, a733 extension; firstboot installs a733-drivers 1.4.0. First boot on the board was not tested.",
+    "date": "2027-01-01T18:09:50Z"
   },
   "sources": [
     {
       "name": "Armbian build",
-      "ref": "accce43ec5cff7337e84c8df44fe2834d49c70ab",
+      "ref": "1683d47ab24e04b15ae5461ddf0f3237652b20dc",
       "url": "https://github.com/armbian/build"
     },
     {
       "name": "linux-orangepi",
       "ref": "2ac08e8c7cdc28abbdc5c9a9dd812f887ae9c79f",
       "url": "https://github.com/orangepi-xunlong/linux-orangepi"
+    },
+    {
+      "name": "u-boot-orangepi",
+      "ref": "b791be842935b27268ae3d00e943a9075495f30a",
+      "url": "https://github.com/orangepi-xunlong/u-boot-orangepi"
     },
     {
       "name": "rk-rootfs-build",
@@ -75,38 +80,36 @@
     }
   ],
   "language": "en",
-  "title": "Orange Pi 4 Pro / Allwinner A733 — Armbian, drivers, Frigate NPU and VPU media",
-  "summary": "Armbian patches, A733 drivers, Frigate + NPU integration, and the ffmpeg / mpv / VLC media stack with h264_cedar for Orange Pi 4 Pro.",
+  "title": "Orange Pi 4 Pro / Allwinner A733 — Armbian, drivers, U-Boot and media stack",
+  "summary": "Armbian patches, A733 drivers, kernel package, U-Boot, Frigate NPU and ffmpeg/mpv/VLC media with h264_cedar.",
   "highlights": [
-    "Kernel patches 0001–0013, U-Boot dc1sw1 and HDMI PLL, a733 extension.",
-    "2026-12-27 microSD image: kernel 0001–0014, USB 3.0, MSI-X, a733 extension and drivers 1.3.3 via firstboot.",
-    "A733 drivers 1.3.3: GPU/VPU/NPU/WiFi, Chromium, ffmpeg-cedar, mpv/VLC, and Frigate 1.2.0.",
-    "Frigate NPU 1.2.0: YOLOv5s, YOLO11s, YOLO26s; Frigate core 0.18.2 in Docker.",
-    "Media 1.2.0: hardware H.264 h264_cedar in ffmpeg, mpv, and VLC.",
-    "USB 3.0: patch 0014 for the vendor 6.6.98 kernel (separate file, added 2026-12-26; included in the 2026-12-27 image)."
+    "hdmi-20270101 image on Armbian main 1683d47 + kernel 0001–0027; HDMI HPD 0027 and USB 3.0 0026.",
+    "a733-drivers 1.4.0: vlc-plugin-samba, self-test PASS=102; patches 0026/0027 included.",
+    "U-Boot 0001/0003/0004, verified boot_package.fex and install-uboot.sh.",
+    "Kernel package 6.6.98-20270101 for existing systems contains 0027.",
+    "USB 3.0 0026 tested on the board; HDMI 0027 tested by HPD simulation, not by a reboot."
   ],
   "artifacts": [
     {
       "id": "patches",
       "component": "Armbian patches",
-      "version": "2026-12-09",
-      "file": "op4pro-main-patches-2026-12-09.tar.gz",
-      "size_bytes": 46637,
-      "sha256": "45403a32441ffa26ec68db273be9db84fbda5f0e74118a86f6b1b40415a74695",
-      "download_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/op4pro-main-patches-2026-12-09.tar.gz",
-      "sha256_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/op4pro-main-patches-2026-12-09.tar.gz.sha256",
-      "mirror_url": "https://ota.7geo7.ru/a733/op4pro-main-patches-2026-12-09.tar.gz",
-      "description": "Source patch set for building and auditing an Armbian main accce43ec image: kernel 6.6.98-vendor-sun60iw2, U-Boot, MSI-X, and the a733 extension.",
+      "version": "2027-01-01",
+      "file": "op4pro-main-patches-2027-01-01.tar.gz",
+      "size_bytes": 64826,
+      "sha256": "cb10576cb3816f3c961ede32f78c567c62fbdd4e329817c92e0d689bf55c3be9",
+      "download_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2027.01.01/op4pro-main-patches-2027-01-01.tar.gz",
+      "sha256_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2027.01.01/op4pro-main-patches-2027-01-01.tar.gz.sha256",
+      "mirror_url": "https://ota.7geo7.ru/a733/op4pro-main-patches-2027-01-01.tar.gz",
+      "description": "Patch set for building and auditing the Armbian main 1683d47 image: kernel 6.6.98, U-Boot 0001/0003/0004, custom 0026/0027 and a733 userpatches.",
       "highlights": [
-        "Kernel: 0001–0013, fix-CVE-2026-98432, tools-libbpf-const-next-path-gcc15.",
-        "0013 enables MSI-X for the sunxi PCIe controller (Optane M10, Samsung PM9B1).",
-        "U-Boot: M.2 power through dc1sw1 and HDMI top PHY PLL calculation.",
-        "userpatches: extensions/a733.sh, customize-image.sh, sun60iw2 family."
+        "Kernel: upstream 0001–0025, fix-CVE-2026-98432, tools-libbpf, 0026 USB 3.0, 0027 HDMI HPD.",
+        "0013 MSI-X, 0014 PCIe reset, 0015 USB0 host, 0016–0025 DP/eDP/ASoC/thermal.",
+        "U-Boot: 0001 dc1sw1, 0003 HDMI PLL, 0004 boot_param + userpatches/u-boot."
       ],
-      "note": "The archive does not contain an OS image; unpacked patches are in patches/op4pro-main-patches/.",
+      "note": "The archive has no system image; unpacked patches are in patches/op4pro-main-patches/.",
       "details": {
-        "base_armbian_commit": "accce43ec5cff7337e84c8df44fe2834d49c70ab",
-        "base_armbian_date": "2026-12-08",
+        "base_armbian_commit": "1683d47ab24e04b15ae5461ddf0f3237652b20dc",
+        "base_armbian_date": "2027-01-01",
         "kernel": "6.6.98-vendor-sun60iw2",
         "kernel_patches": [
           "0001-orangepi4pro-set-model-string.patch",
@@ -122,17 +125,33 @@
           "0011-phy-sunxi-cadence-combophy-enable-cmn-pll1-clock-on-dp-usb-path.patch",
           "0012-armsom-sige6-add-device-tree.patch",
           "0013-pci-sunxi-rc-allow-msi-x-on-internal-msi-controller.patch",
+          "0014-pcie-sunxi-reset-endpoint-and-retrain-link-on-every-boot.patch",
+          "0015-orangepi4pro-usb0-host-mode-for-blue-port-usb2.patch",
+          "0016-cubie-a7a-register-ac101-overlay.patch",
+          "0017-drm-sunxi-edp-fix-typec-dp-on-cold-boot-and-warm-reboot.patch",
+          "0018-drm-sunxi-retry-failed-dp-training-at-hbr.patch",
+          "0019-drm-sunxi-retrain-dp-links-after-reconnect.patch",
+          "0020-drm-sunxi-preserve-typec-dp-disconnect-events.patch",
+          "0021-drm-sunxi-trilinear-disable-transmitter-on-link-stop.patch",
+          "0022-drm-sunxi-edp-restore-dp-output-after-reconnect.patch",
+          "0023-ASoC-sunxi-limit-streams-to-standard-sample-rates.patch",
+          "0024-ASoC-sunxi-fix-pcm-activity-tracking-and-S24_LE.patch",
+          "0025-thermal-of-let-a-board-select-the-governor-of-a-zone.patch",
+          "0026-a733-usb3-superspeed.patch",
+          "0027-sunxi-hdmi-do-not-disable-on-hpd-disconnect.patch",
           "fix-CVE-2026-98432.patch",
           "tools-libbpf-const-next-path-gcc15.patch"
         ],
         "u_boot_patches": [
           "0001-orangepi4pro-pcie-3v3-dc1sw1.patch",
-          "0003-video-sunxi-hdmi-top-phy-calculate-the-pll-for-clocks-not-in-the-table.patch"
+          "0003-video-sunxi-hdmi-top-phy-calculate-the-pll-for-clocks-not-in-the-table.patch",
+          "0004-spi-sunxi-do-not-update-bootparam-on-normal-boot.patch"
         ],
         "userpatches": [
           "extensions/a733.sh",
           "customize-image.sh",
-          "config/sources/families/sun60iw2.conf"
+          "config/sources/families/sun60iw2.conf",
+          "u-boot/u-boot-sun60iw2/0004-spi-sunxi-do-not-update-bootparam-on-normal-boot.patch"
         ],
         "unpacked_path": "patches/op4pro-main-patches/"
       }
@@ -140,39 +159,97 @@
     {
       "id": "drivers",
       "component": "A733 drivers",
-      "version": "1.3.3",
-      "file": "a733-drivers-1.3.3.tar.gz",
-      "size_bytes": 95939868,
-      "sha256": "7051b6123a0c02ee05badb627e21dc2e54614ae0e01cf9992509495e0381a9a5",
-      "download_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/a733-drivers-1.3.3.tar.gz",
-      "sha256_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/a733-drivers-1.3.3.tar.gz.sha256",
-      "mirror_url": "https://ota.7geo7.ru/a733/a733-drivers-1.3.3.tar.gz",
-      "description": "One offline archive of drivers and application packages for an installed Armbian system: GPU, VPU, NPU, WiFi/BT, Chromium, ffmpeg-cedar, mpv/VLC, and Frigate 1.2.0.",
+      "version": "1.4.0",
+      "file": "a733-drivers-1.4.0.tar.gz",
+      "size_bytes": 95941885,
+      "sha256": "8b2efaed59d59655eb9045e90f0af766504aa7ae7d247020613f09a4b01baaaf",
+      "download_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2027.01.01/a733-drivers-1.4.0.tar.gz",
+      "sha256_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2027.01.01/a733-drivers-1.4.0.tar.gz.sha256",
+      "mirror_url": "https://ota.7geo7.ru/a733/a733-drivers-1.4.0.tar.gz",
+      "description": "Offline driver and userspace archive for an existing Armbian installation: GPU, VPU, NPU, WiFi/BT, Chromium, ffmpeg-cedar, mpv/VLC, Frigate 1.2.0. 1.4.0 adds vlc-plugin-samba and patches 0026/0027 under patches/.",
       "highlights": [
-        "PowerVR DDK 24.2 GPU: Vulkan 1.3.277, OpenCL 3.0, GLES 3.2, pvrsrvkm.ko.",
-        "libcedarc 2.0.0 VPU and GStreamer OMX (12 elements).",
-        "VIPLite 2.0.3 NPU: libNBGlinker, libVIPhal, vpm_run.",
-        "AIC8800D80 WiFi/BT, Chromium ANGLE-Vulkan, ffmpeg-cedar, media, Frigate 1.2.0.",
-        "--media installs mpv/VLC with h264_cedar; --frigate-model selects the model."
+        "GPU PowerVR DDK 24.2, VPU libcedarc 2.0.0 + OMX, NPU VIPLite 2.0.3, AIC8800D80 WiFi/BT.",
+        "Chromium ANGLE-Vulkan, ffmpeg-cedar, mpv/VLC h264_cedar, Frigate 1.2.0 (YOLOv5s/11s/26s).",
+        "1.4.0: vlc-plugin-samba for SMB; kernel patches 0026/0027 are included for reference."
       ],
-      "note": "The installer does not touch SPI-NOR, the bootloader, or the kernel. Frigate needs at least 15 GB free space.",
+      "note": "The installer does not touch SPI, bootloader or kernel; Frigate needs at least 15 GB free.",
       "details": {
-        "self_test": "PASS=100 FAIL=0 WARN=0",
+        "self_test": "PASS=102 FAIL=0 WARN=0",
+        "board_dry_run": "PASS: self-test and install.sh --dry-run --media --no-apt on Orange Pi 4 Pro",
         "install_command": "sudo ./install.sh --all --desktop --chromium --ffmpeg --media",
         "smoke_test": "sudo ./smoke-test.sh",
         "includes_frigate": "1.2.0",
         "includes_media": "1.2.0",
-        "scripts": [
-          "install.sh",
-          "smoke-test.sh",
-          "self-test.sh",
-          "chromium-gpu.sh",
-          "ffmpeg-cedar/install-ffmpeg-cedar.sh",
-          "ffmpeg-cedar/install-media-cedar.sh",
-          "frigate/install.sh",
-          "frigate/self-test.sh"
-        ]
+        "included_kernel_patches": [
+          "0026-a733-usb3-superspeed.patch",
+          "0027-sunxi-hdmi-do-not-disable-on-hpd-disconnect.patch"
+        ],
+        "upstream_checks": {
+          "linux-orangepi": "2ac08e8c, без изменений",
+          "rk-rootfs-build": "head dbb47d73 проверен, оставлен 7b6d78d4",
+          "jonas5/orangepi-4pro-armbian": "deprecated; новый репозиторий Allwinner-A733-kernel проверен, firmware оставлен на 5a91c44b"
+        }
       }
+    },
+    {
+      "id": "kernel",
+      "component": "Kernel driver 6.6.98",
+      "version": "6.6.98-20270101",
+      "file": "op4pro-kernel-6.6.98-20270101.tar.gz",
+      "size_bytes": 41968350,
+      "sha256": "f18b4eb91ea19a491a850a1fdc40d827b1d41b8a8a744a08c4f214b0bba49588",
+      "download_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2027.01.01/op4pro-kernel-6.6.98-20270101.tar.gz",
+      "sha256_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2027.01.01/op4pro-kernel-6.6.98-20270101.tar.gz.sha256",
+      "mirror_url": "https://ota.7geo7.ru/a733/op4pro-kernel-6.6.98-20270101.tar.gz",
+      "description": "Kernel update for an existing system: linux-image, linux-dtb, linux-headers with patches 0001–0027 (including HDMI HPD 0027) and install-kernel.sh. Does not reboot or touch SPI.",
+      "highlights": [
+        "Includes 0027-sunxi-hdmi-do-not-disable-on-hpd-disconnect.patch and 0026 USB 3.0.",
+        "The script backs up /boot and /lib/modules/6.6.98-vendor-sun60iw2 to /root/kernel-bak-*.",
+        "For a clean install use the new hdmi-20270101 image."
+      ],
+      "note": "The uname kernel release does not change; reboot manually after installing.",
+      "details": {
+        "kernel": "6.6.98-vendor-sun60iw2",
+        "linux_base": "2ac08e8c",
+        "debs": [
+          "linux-dtb-vendor-sun60iw2_27.02.0-trunk_arm64__6.6.98-S2ac0-D0898-Pf4a6-C4be5-H5d64-HKa4e1-Vc222-Bfe72-R448a.deb",
+          "linux-headers-vendor-sun60iw2_27.02.0-trunk_arm64__6.6.98-S2ac0-D0898-Pf4a6-C4be5-H5d64-HKa4e1-Vc222-Bfe72-R448a.deb",
+          "linux-image-vendor-sun60iw2_27.02.0-trunk_arm64__6.6.98-S2ac0-D0898-Pf4a6-C4be5-H5d64-HKa4e1-Vc222-Bfe72-R448a.deb"
+        ],
+        "install_script": "install-kernel.sh",
+        "patches": "0001-0027"
+      }
+    },
+    {
+      "id": "uboot",
+      "component": "U-Boot",
+      "version": "2018.07-Sb791-P502d-HFIX1+",
+      "file": "op4pro-uboot-20270101.tar.gz",
+      "size_bytes": 1380545,
+      "sha256": "493cfdc71945b2dc1c79cb844f5c8caf9280b485b8d20c81323bda6a26663c44",
+      "download_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2027.01.01/op4pro-uboot-20270101.tar.gz",
+      "sha256_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2027.01.01/op4pro-uboot-20270101.tar.gz.sha256",
+      "mirror_url": "https://ota.7geo7.ru/a733/op4pro-uboot-20270101.tar.gz",
+      "description": "boot_package.fex with patches 0001 dc1sw1, 0003 HDMI PLL and 0004 SPI boot_param, install-uboot.sh and instructions. Updates only boot_package at 0x40000.",
+      "highlights": [
+        "The 2027-01-01 build reproduced the tested 2026-12-30 image byte-for-byte.",
+        "Full SPI backup, flash_erase 22 blocks, write, readback and sha256.",
+        "boot0 and other SPI regions are untouched."
+      ],
+      "note": "Does not contain the modified boot0; do not use on another board/SPI layout.",
+      "details": {
+        "boot_package_sha256": "00acb6e172d4e867c49725af713bf94ab7a72e346e42e43b37949d86142733ad",
+        "u_boot_fex_sha256": "787758246fcfb98e78fc45cbd8989a1fb9fbae3a677306c2f9d771fb90f9724f",
+        "base": "u-boot-orangepi b791be84 v2018.05-sun60iw2",
+        "patches": [
+          "0001-orangepi4pro-pcie-3v3-dc1sw1.patch",
+          "0003-video-sunxi-hdmi-top-phy-calculate-the-pll-for-clocks-not-in-the-table.patch",
+          "0004-spi-sunxi-do-not-update-bootparam-on-normal-boot.patch"
+        ],
+        "install_script": "install-uboot.sh",
+        "board_check": "2027-01-01: SPI readback matches"
+      },
+      "upstream_pr": "https://github.com/orangepi-xunlong/u-boot-orangepi/pull/26"
     },
     {
       "id": "frigate",
@@ -181,60 +258,16 @@
       "file": "frigate-a733-npu-1.2.0.tar.gz",
       "size_bytes": 19554554,
       "sha256": "2e66f868ad72ad9eef6c4d86a5214f893e866ebb98242804979cb43b03017800",
-      "download_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/frigate-a733-npu-1.2.0.tar.gz",
-      "sha256_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/frigate-a733-npu-1.2.0.tar.gz.sha256",
+      "download_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2027.01.01/frigate-a733-npu-1.2.0.tar.gz",
+      "sha256_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2027.01.01/frigate-a733-npu-1.2.0.tar.gz.sha256",
       "mirror_url": "https://ota.7geo7.ru/a733/frigate-a733-npu-1.2.0.tar.gz",
-      "description": "Installation package 1.2.0 for Frigate (Docker, upstream 0.18.2) with the custom Vivante VIP9000 detector, YOLOv5s / YOLO11s / YOLO26s NBG models, a test RTSP stream, and VPU decoding support.",
+      "description": "Frigate 1.2.0 package with Vivante NPU detector, YOLOv5s/YOLO11s/YOLO26s and VPU decode.",
       "highlights": [
-        "vivante.py uses ctypes and VIPLite 2.0.",
-        "YOLO11s: DFL head; YOLO26s: direct-box without DFL.",
-        "Test RTSP on :8555 and dog / car / bicycle validation.",
-        "Models target VIP9000NANODI_PLUS_PID0X1000003B (A733)."
+        "vivante.py plugin via ctypes and VIPLite 2.0.",
+        "YOLOv5s/YOLO11s/YOLO26s models; test RTSP :8555.",
+        "Full Docker test of 1.2.0 was not repeated."
       ],
-      "note": "1.2.0 is the package version, not the upstream Frigate version. A full Docker run of 1.2.0 was not repeated; 1.1.0 container self-test PASS=20 FAIL=0.",
-      "details": {
-        "package_version": "1.2.0",
-        "frigate_core_image": "ghcr.io/blakeblackshear/frigate:stable",
-        "frigate_core_version": "0.18.2",
-        "npu_runtime": "VIPLite 2.0.3.2-AW-2024-08-30",
-        "npu_device": "/dev/vipcore",
-        "models": [
-          {
-            "name": "yolov5s",
-            "file": "yolov5s_rt_uint8_a733.nb",
-            "quantization": "uint8",
-            "npu_ms": 24.3,
-            "detect_raw_ms": 38.2,
-            "coco_map": 37.4
-          },
-          {
-            "name": "yolo11s",
-            "file": "yolo11s_6_uint8_a733.nb",
-            "quantization": "uint8",
-            "npu_ms": 34.1,
-            "detect_raw_ms": 60.7,
-            "coco_map": 47.0
-          },
-          {
-            "name": "yolo26s",
-            "file": "yolo26s_6_pcq_a733.nb",
-            "quantization": "PCQ",
-            "npu_ms": 37.8,
-            "detect_raw_ms": 57.9,
-            "coco_map": 48.6
-          }
-        ],
-        "model_select": "--model yolov5s|yolo11s|yolo26s",
-        "install_test": "sudo ./install.sh --test",
-        "install_camera": "sudo ./install.sh --rtsp 'rtsp://user:pass@IP:554/stream'",
-        "requirements": [
-          "aarch64",
-          "NPU VIPLite and /dev/vipcore",
-          "Docker",
-          "15 GB free disk",
-          "internet for docker pull"
-        ]
-      }
+      "note": "1.2.0 is the package version; upstream Frigate in the container is 0.18.2."
     },
     {
       "id": "media",
@@ -243,135 +276,122 @@
       "file": "a733-ffmpeg-cedar-1.2.0.tar.gz",
       "size_bytes": 31170104,
       "sha256": "5070fa930dc3d80725b26ac71574d380b61a7f04b10511d398b18e5b99e09107",
-      "download_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/a733-ffmpeg-cedar-1.2.0.tar.gz",
-      "sha256_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/a733-ffmpeg-cedar-1.2.0.tar.gz.sha256",
+      "download_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2027.01.01/a733-ffmpeg-cedar-1.2.0.tar.gz",
+      "sha256_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2027.01.01/a733-ffmpeg-cedar-1.2.0.tar.gz.sha256",
       "mirror_url": "https://ota.7geo7.ru/a733/a733-ffmpeg-cedar-1.2.0.tar.gz",
-      "description": "ffmpeg-cedar 1.2.0: ffmpeg 7.1.5 CLI with h264_cedar and a private shared FFmpeg 7.1.6 build for mpv/VLC. The system libavcodec is not replaced.",
+      "description": "ffmpeg-cedar 1.2.0: ffmpeg 7.1.5 CLI with h264_cedar and shared FFmpeg 7.1.6 for mpv/VLC.",
       "highlights": [
-        "Hardware H.264 decoder h264_cedar through /dev/cedar_dev.",
-        "Wrappers: mpv, vlc, mpv-cedar, vlc-cedar, mpv-sw, vlc-sw.",
-        "H264_CEDAR=0 falls back to the system FFmpeg.",
-        "HEVC is disabled; 10-bit H.264 is decoded to 8-bit NV12 and is not bit-exact."
+        "Hardware H.264 h264_cedar via /dev/cedar_dev.",
+        "mpv/vlc wrappers plus explicit mpv-cedar/vlc-cedar/mpv-sw/vlc-sw.",
+        "HEVC disabled; 10-bit H.264 is 8-bit NV12."
       ],
-      "note": "H.264 1080p and 4K were validated; the VPU uses /dev/cedar_dev, while other codecs use software.",
-      "details": {
-        "cli_ffmpeg": "7.1.5",
-        "shared_ffmpeg": "7.1.6",
-        "decoder": "h264_cedar",
-        "libdir": "/opt/ffmpeg-cedar/lib",
-        "wrappers": [
-          "mpv",
-          "vlc",
-          "mpv-cedar",
-          "vlc-cedar",
-          "mpv-sw",
-          "vlc-sw"
-        ],
-        "fallback": "H264_CEDAR=0 mpv film.mkv",
-        "install_cli": "sudo ./install-ffmpeg-cedar.sh",
-        "install_media": "sudo ./install-media-cedar.sh",
-        "codec_scope": "H.264 hardware; HEVC disabled; other codecs use system FFmpeg"
-      }
+      "note": "The system libavcodec is not replaced."
     },
     {
       "id": "usb3-patch",
       "component": "USB 3.0 patch",
-      "version": "0014",
-      "file": "0014-a733-usb3-superspeed.patch",
+      "version": "0026",
+      "file": "0026-a733-usb3-superspeed.patch",
       "size_bytes": 10747,
       "sha256": "931ce093f83f9ac1ef2bd27a29afe73030db7e2189efd7b2f9c5a5cb4c1d2015",
-      "download_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/0014-a733-usb3-superspeed.patch",
-      "sha256_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/0014-a733-usb3-superspeed.patch.sha256",
-      "mirror_url": null,
-      "description": "Backported A733 USB 3.0 v2 series for the vendor 6.6.98-vendor-sun60iw2 kernel; included in the 2026-12-27 image and not included in the 0001–0013 archive.",
+      "download_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2027.01.01/0026-a733-usb3-superspeed.patch",
+      "sha256_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2027.01.01/0026-a733-usb3-superspeed.patch.sha256",
+      "mirror_url": "https://ota.7geo7.ru/a733/0026-a733-usb3-superspeed.patch",
+      "description": "USB 3.0 SuperSpeed for vendor 6.6.98 (0026 in the new main).",
       "highlights": [
-        "usbc2 clocks: usb_sys_ahb, msi_lite, mbus_msilite2, usb_u3_utmi, usb_u2_pipe.",
-        "combophy: U2 PIPE and U3 UTMI for the both mode; phy_calibrate() after the xHCI reset.",
-        "xHCI quirk xhci-w1c-port-change-quirk for SuperSpeed.",
-        "Tested: Orange Pi 4 Pro, USB 3.0 SuperSpeed Plus Gen 2x1, Netac 10000M, UAS, 212 MB/s."
+        "Primary file: 0026-a733-usb3-superspeed.patch"
       ],
-      "note": "The file is attached to Release v2026.12.26 separately; it is not included in the 0001–0013 archive, but it is included in the 2026-12-27 image. Install it under userpatches/kernel/archive/sun60iw2-opi-vendor/.",
-      "details": {
-        "base": "linux-orangepi 2ac08e8c7cdc28abbdc5c9a9dd812f887ae9c79f",
-        "kernel": "6.6.98-vendor-sun60iw2",
-        "upstream": "A733 USB 3.0 support v2 (2026-11-30, not merged into mainline)",
-        "source": "patches/a733-usb3/0014-a733-usb3-superspeed.patch"
-      }
+      "note": ""
+    },
+    {
+      "id": "hdmi-hpd-patch",
+      "component": "HDMI HPD patch",
+      "version": "0027",
+      "file": "0027-sunxi-hdmi-do-not-disable-on-hpd-disconnect.patch",
+      "size_bytes": 1165,
+      "sha256": "1543a9fe1ae0e1ccb50854040eface6b02e69564dcf963132a36ea1da13e4aee",
+      "download_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2027.01.01/0027-sunxi-hdmi-do-not-disable-on-hpd-disconnect.patch",
+      "sha256_url": "https://github.com/arkeston/orangepi4pro/releases/download/v2027.01.01/0027-sunxi-hdmi-do-not-disable-on-hpd-disconnect.patch.sha256",
+      "mirror_url": "https://ota.7geo7.ru/a733/0027-sunxi-hdmi-do-not-disable-on-hpd-disconnect.patch",
+      "description": "Do not disable HDMI in hpd_plugout (0027 in the new main).",
+      "highlights": [
+        "Primary file: 0027-sunxi-hdmi-do-not-disable-on-hpd-disconnect.patch"
+      ],
+      "note": ""
     }
   ],
   "verification": [
     {
       "id": "patches_build",
       "status": "pass",
-      "value": "Applied in the usb3-20261227 image; USB 3.0 0014, MSI-X and U-Boot dc1sw1 accounted for",
-      "scope": "Armbian image manifest dated 2026-12-27"
+      "value": "Patches 0001–0027 apply cleanly on 2ac08e8c; U-Boot 0001/0003/0004",
+      "scope": "git apply on a clean tree"
     },
     {
       "id": "image_verify",
       "status": "pass",
-      "value": "PASS=37 WARN=0 FAIL=0; dpkg --audit clean",
-      "scope": "verify-image.sh, usb3-20261227 image (static)"
+      "value": "PASS=38 WARN=0 FAIL=0",
+      "scope": "verify-image.sh, hdmi-20270101 image (static)"
     },
     {
       "id": "image_boot",
       "status": "not_tested",
-      "value": "First boot on the board has not been tested",
-      "scope": "usb3-20261227 image"
+      "value": "First boot on the board was not performed",
+      "scope": "hdmi-20270101 image"
     },
     {
       "id": "drivers_selftest",
       "status": "pass",
-      "value": "PASS=100 FAIL=0 WARN=0",
-      "scope": "Unpacked a733-drivers 1.3.3 archive"
+      "value": "PASS=102 FAIL=0 WARN=0",
+      "scope": "Unpacked a733-drivers 1.4.0; also run on the board"
     },
     {
-      "id": "drivers_smoke_live",
+      "id": "drivers_dry_run",
       "status": "pass",
-      "value": "PASS=28 FAIL=0 WARN=0",
-      "scope": "GPU/VPU/NPU/WiFi/BT + Frigate (reported in the 1.3.3 manifest)"
+      "value": "install.sh --dry-run --media --no-apt: exit 0",
+      "scope": "Orange Pi 4 Pro, 2027-01-01"
     },
     {
-      "id": "drivers_media",
+      "id": "uboot_board_check",
       "status": "pass",
-      "value": "52/52 (package manifest); 53/53 (original bench report)",
-      "scope": "mpv and VLC, dummy output; H.264 1080p/4K through /dev/cedar_dev"
-    },
-    {
-      "id": "frigate_plugin",
-      "status": "pass",
-      "value": "YOLO26s: dog 0.913, truck 0.878, bicycle 0.722; detect_raw 57.9 ms",
-      "scope": "vivante.py plugin on .78, 640x640"
-    },
-    {
-      "id": "frigate_container",
-      "status": "not_rerun",
-      "value": "Full Docker run of 1.2.0 was not repeated; 1.1.0: PASS=20 FAIL=0",
-      "scope": "Docker was not installed on the test board"
+      "value": "--check read SPI; sha256 matched",
+      "scope": "Orange Pi 4 Pro 2027-01-01; no write needed"
     },
     {
       "id": "usb3_live",
       "status": "pass",
-      "value": "USB 3.0 SuperSpeed Plus Gen 2x1, Netac 10000M, UAS, 212 MB/s",
-      "scope": "Orange Pi 4 Pro, kernel 6.6.98-vendor-sun60iw2 with patch 0014, 2026-12-26"
+      "value": "Netac 10000M, UAS, ~212 MB/s",
+      "scope": "Patch 0014 on the board; the new main uses the same patch as 0026"
+    },
+    {
+      "id": "hdmi_hpd_simulation",
+      "status": "pass",
+      "value": "driver output=on after hpd_mask 0x10→0x11",
+      "scope": "Orange Pi 4 Pro; kernel with 0015/0027 not rebooted"
+    },
+    {
+      "id": "frigate_container",
+      "status": "not_rerun",
+      "value": "Full Docker test of 1.2.0 was not repeated; 1.1.0 PASS=20",
+      "scope": "Docker was absent on the test board"
     }
   ],
   "known_limitations": [
-    "Frigate 1.2.0 is the package version; upstream Frigate in the container is 0.18.2.",
-    "A full Docker run of Frigate 1.2.0 was not performed; the plugin and models were validated.",
-    "The VPU decodes H.264 only; HEVC is broken in libcedarc 2.0.0 and is disabled.",
-    "10-bit H.264 through the VPU is returned as 8-bit NV12 and is not bit-exact.",
-    "NPU models target A733 (PID0X1000003B) and will not work on T527.",
-    "4 GiB RAM is sufficient for one Frigate pipeline but leaves little headroom.",
-    "The packages do not touch the bootloader and do not fix A733 PCIe hardware quirks.",
-    "The first boot of the usb3-20261227 image on the board has not been tested."
+    "First boot of the hdmi-20270101 image on the board was not tested.",
+    "HDMI 0027 was built and HPD-simulated on the old kernel, but not tested after rebooting into the new kernel.",
+    "The U-Boot package does not contain the modified boot0 and updates only boot_package.",
+    "a733-drivers does not change the kernel; use the kernel package or new image for 0027 on an existing system.",
+    "Frigate 1.2.0 is the package version; the full Docker test of 1.2.0 was not repeated.",
+    "VPU decodes H.264 only; HEVC disabled; 10-bit H.264 is output as 8-bit NV12.",
+    "NPU models target A733; 4 GiB RAM is enough for one Frigate without much headroom.",
+    "Patches target Armbian main 1683d47; another revision may require rebasing."
   ],
   "notes": [
     "File sizes are in bytes.",
-    "SHA256SUMS covers the archives attached to the GitHub Release.",
-    "The ready Armbian image is available on OTA; its SHA-256 is in the manifest.",
-    "The patches target Armbian main accce43ec; another revision may require rebasing.",
-    "Third-party binary packages and models are distributed under their owners' licenses; see README and NOTICE inside the archives.",
-    "USB 3.0 patch 0014 is not part of the op4pro-main-patches-2026-12-09.tar.gz archive; it is published separately and included in the 2026-12-27 image.",
-    "The first boot of the usb3-20261227 image on the board has not been tested."
+    "SHA256SUMS covers the GitHub Release assets.",
+    "The Armbian image is on OTA; its SHA-256 is in base_image.",
+    "0026 and 0027 are our former 0014 and 0015 renumbered after upstream Armbian main patches 0014–0025.",
+    "Upstream checked: linux-orangepi 2ac08e8c unchanged; rk-rootfs head dbb47d73 not adopted; jonas5 repository deprecated.",
+    "Third-party binaries and models are distributed under their owners licenses."
   ]
 }

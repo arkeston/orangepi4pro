@@ -35,10 +35,20 @@ FAILED=()
 apti(){ # apti <пакеты...>
   local p
   for p in "$@"; do
-    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "$p" >/dev/null 2>&1 \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold "$p" >/dev/null 2>&1 \
       && ok "пакет: $p" || { wrn "пакет не поставлен: $p"; FAILED+=("$p"); }
   done
 }
+
+# Под qemu каждый apt-get запускает MOTD-хук armbian-apt-updates (два раза
+# `apt-get upgrade -s`), что добавляет минуты к каждой установке. На время
+# сборки его отключаем и возвращаем перед выходом; в образе он остаётся.
+APT_MOTD_HOOK=/etc/apt/apt.conf.d/02-armbian-postupdate
+if [ -f "$APT_MOTD_HOOK" ]; then
+  mv -f "$APT_MOTD_HOOK" "$APT_MOTD_HOOK.a733-build-off"
+  ok "MOTD-хук armbian-apt-updates отключён на время сборки"
+fi
 
 # --- 0. где лежит наш payload ------------------------------------------------
 hdr "0. Поиск payload (overlay)"
@@ -75,13 +85,14 @@ hdr "3. Пакеты: инструменты GPU/VPU, десктоп, сборк
 # (userpatches/extensions/a733.sh → add_packages_to_image, ENABLE_EXTENSIONS=a733),
 # поэтому здесь мы ДОставляем и терпим неудачи: отсутствие необязательного пакета
 # не должно валить всю сборку образа.
-apt-get update -qq >/dev/null 2>&1 || wrn "apt-get update не прошёл"
+timeout 60 apt-get -o Acquire::http::Timeout=10 -o Acquire::https::Timeout=10 update -qq >/dev/null 2>&1 || wrn "apt-get update не прошёл"
 apti vulkan-tools clinfo mesa-utils mesa-utils-extra glmark2-es2 libvulkan1 libegl1 libgles2 libgbm1
 apti gstreamer1.0-tools gstreamer1.0-plugins-base gstreamer1.0-plugins-good \
      gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly gstreamer1.0-libav ffmpeg
 apti xserver-xorg-core xserver-xorg-input-libinput xinit x11-xserver-utils x11-utils \
      xfce4 xfce4-terminal lightdm lightdm-gtk-greeter dbus-x11 scrot
 apti git curl ca-certificates dpkg-dev build-essential cmake make zstd pv
+apti chromium mpv vlc libxcb-dri2-0
 apti libvulkan-dev glslc spirv-headers libcurl4-openssl-dev
 # заголовки ядра нужны, чтобы собрать pvrsrvkm.ko на первой загрузке
 apti "linux-headers-${KREL:-}" linux-headers-vendor-sun60iw2
@@ -254,13 +265,25 @@ hdr "8. Манифест образа"
   echo
   echo "--- артефакты в образе:"
   ls -1 /opt/a733/image-blobs/vendor 2>/dev/null | sed 's/^/  vendor: /'
+  ls -1 /opt/a733/image-blobs/a733-drivers-*.tar.gz 2>/dev/null | sed 's/^/  драйверы: /'
   du -sh /opt/a733/image-blobs 2>/dev/null | sed 's/^/  всего: /'
+  echo
+  echo "--- последние дополнения (ставятся на первой загрузке):"
+  echo "  USB 3.0: kernel 0026-a733-usb3-superspeed.patch"
+  echo "  HDMI HPD: kernel 0027-sunxi-hdmi-do-not-disable-on-hpd-disconnect.patch"
+  echo "  a733-drivers 1.4.0: Chromium (ANGLE-Vulkan), ffmpeg-cedar, mpv/VLC (h264_cedar)"
+  echo "  Frigate 1.2.0: в архиве, включается вручную (--frigate), нужны Docker и сеть"
   echo
   echo "--- что дальше: первая загрузка выполнит /opt/a733/op4pro/06-image-build/payload/firstboot/a733-image-firstboot.sh"
   echo "    лог: /var/log/a733-firstboot.log, приёмка: bash /opt/a733/op4pro/03-scripts/a733_verify.sh"
   echo "    LLM: bash /opt/a733/op4pro/03-scripts/a733-llm-setup.sh --patch-rte --model --bench"
 } > /etc/a733-image-manifest.txt
 ok "/etc/a733-image-manifest.txt записан"
+
+if [ -f "$APT_MOTD_HOOK.a733-build-off" ]; then
+  mv -f "$APT_MOTD_HOOK.a733-build-off" "$APT_MOTD_HOOK"
+  ok "MOTD-хук armbian-apt-updates возвращён в образ"
+fi
 
 hdr "ГОТОВО (customize-image.sh)"
 echo "  лог: $LOG"

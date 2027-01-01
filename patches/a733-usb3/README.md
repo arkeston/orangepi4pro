@@ -1,20 +1,20 @@
-# Orange Pi 4 Pro / A733 — USB 3.0, патч 0014
+# Orange Pi 4 Pro / A733 — USB 3.0, патчи 0014 и 0026
 
 Патч для vendor-ядра `6.6.98-vendor-sun60iw2` из `linux-orangepi` (коммит
-`2ac08e8c7cdc28abbdc5c9a9dd812f887ae9c79f`). В Armbian его нужно положить в:
+`2ac08e8c7cdc28abbdc5c9a9dd812f887ae9c79f`). В старом main (до 2026-12-08) патч называется `0014-a733-usb3-superspeed.patch`. В новом main (2027-01-01) после upstream-патчей 0014–0025 он перенумерован в `0026-a733-usb3-superspeed.patch`:
 
 ```text
-userpatches/kernel/archive/sun60iw2-opi-vendor/0014-a733-usb3-superspeed.patch
+userpatches/kernel/archive/sun60iw2-opi-vendor/0026-a733-usb3-superspeed.patch
 ```
 
-- **Файл:** [`0014-a733-usb3-superspeed.patch`](0014-a733-usb3-superspeed.patch)
+- **Файлы:** [`0026-a733-usb3-superspeed.patch`](0026-a733-usb3-superspeed.patch) (новый main) · [`0014-a733-usb3-superspeed.patch`](0014-a733-usb3-superspeed.patch) (старый main)
 - **Размер:** 10 747 байт
 - **SHA-256:** `931ce093f83f9ac1ef2bd27a29afe73030db7e2189efd7b2f9c5a5cb4c1d2015`
 - **Основа:** портированная upstream-серия
   [A733 USB 3.0 support v2](https://patchwork.kernel.org/series/1226301/)
   от 30.11.2026; в mainline серия не принята.
 
-Патч входит в готовый образ `usb3-20261227`; в архив `op4pro-main-patches-2026-12-09.tar.gz` (0001–0013) он не входит и опубликован отдельно, как дополнение к релизу `v2026.12.26`.
+Патч входит в образы `usb3-20261227` (как 0014) и `hdmi-20270101` (как 0026). В архиве `op4pro-main-patches-2027-01-01.tar.gz` он уже лежит под номером 0026.
 
 ## Что меняет
 

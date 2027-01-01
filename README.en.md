@@ -1,339 +1,234 @@
-# Orange Pi 4 Pro / Allwinner A733 — Armbian, drivers, Frigate NPU and VPU media
+# Orange Pi 4 Pro / Allwinner A733 — Armbian, drivers, U-Boot and media stack
 
 [Русский](README.md) | [English](README.en.md)
 
-An open collection of materials for the **Orange Pi 4 Pro** based on Allwinner
-A733 (`sun60iw2`): Armbian kernel and U-Boot patches, GPU/VPU/NPU/Wi-Fi drivers,
-**Frigate + NPU** integration, and the **ffmpeg / mpv / VLC** media stack with
-the hardware H.264 decoder `h264_cedar`.
-
-This repository contains the detailed documentation, manifests, and unpacked
-patches. Binary archives are published under **Releases**; the ready system image is in the [OTA](https://ota.7geo7.ru/a733/) section.
+Open materials for **Orange Pi 4 Pro** (Allwinner A733 / `sun60iw2`): Armbian
+kernel and U-Boot patches, GPU/VPU/NPU/WiFi drivers, **Frigate + NPU**, the
+**ffmpeg / mpv / VLC** stack with hardware `h264_cedar`, and a standalone
+U-Boot update package.
 
 | | |
 |---|---|
-| **Release** | [v2026.12.26](https://github.com/arkeston/orangepi4pro/releases/tag/v2026.12.26) |
+| **Release** | [v2027.01.01](https://github.com/arkeston/orangepi4pro/releases/tag/v2027.01.01) |
 | **Mirror / OTA** | [ota.7geo7.ru/a733](https://ota.7geo7.ru/a733/) |
 | **Platform** | Orange Pi 4 Pro, Allwinner A733 (`sun60iw2`), arm64 |
 | **Kernel** | `6.6.98-vendor-sun60iw2` |
-| **Base image** | Armbian `main` `accce43ec` (2026-12-08) |
-| **Ready image** | [USB 3.0, 2026-12-27](https://ota.7geo7.ru/a733/Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_usb3-20261227.img.xz) · 1.42 GB · [OTA](https://ota.7geo7.ru/a733/) |
+| **Base image** | Armbian `main` `1683d47ab24e04b15ae5461ddf0f3237652b20dc` (2027-01-01) |
+| **Image** | [hdmi-20270101](https://ota.7geo7.ru/a733/Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_hdmi-20270101.img.xz) · 1.51 GB |
+
+## What changed in 2027.01.01
+
+* Rebuilt on Armbian main `1683d47a`: upstream patches `0001`–`0025`, our
+  renumbered `0026` (USB 3.0) and `0027` (HDMI HPD), U-Boot
+  `0001`/`0003`/`0004`, `a733 extension` and `a733-drivers 1.4.0`.
+* **HDMI HPD (0027, formerly 0015):** `_sunxi_drv_hdmi_hpd_plugout()` no longer
+  disables the HDMI output directly. A short HPD disconnect/reconnect cannot
+  leave DRM with `driver output: off`; output is disabled by `atomic_disable`
+  only when the disconnect is actually handled.
+* **a733-drivers 1.4.0:** `--media` installs `vlc-plugin-samba` for `smb://`;
+  the archive includes kernel patch files 0026/0027 for reference. Self-test:
+  `PASS=102 FAIL=0`.
+* **U-Boot:** `op4pro-uboot-20270101.tar.gz` contains `boot_package.fex`, a safe
+  update script and instructions. The 2027-01-01 rebuild reproduced the tested
+  board image byte-for-byte.
+* **Kernel package:** for existing installations,
+  `op4pro-kernel-6.6.98-20270101.tar.gz` contains the new image, DTB, headers
+  and installer; it includes 0027 and does not touch SPI.
 
 ## Release contents
 
-| Component | Version | Archive | Size | SHA-256 (prefix / suffix) |
-|---|---|---|---:|---|
-| Armbian patches | 2026-12-09 | `op4pro-main-patches-2026-12-09.tar.gz` | 46,637 B | `45403a32…a74695` |
-| A733 drivers | 1.3.3 | `a733-drivers-1.3.3.tar.gz` | 95,939,868 B | `7051b612…81a9a5` |
+| Component | Version | Archive | Size | SHA-256 |
+|---|---|---:|---:|---|
+| Armbian patches | 2027-01-01 | `op4pro-main-patches-2027-01-01.tar.gz` | 64,826 B | `cb10576c…55c3be9` |
+| A733 drivers | 1.4.0 | `a733-drivers-1.4.0.tar.gz` | 95,941,885 B | `8b2efaed…1baaaf` |
+| Kernel driver package | 6.6.98-20270101 | `op4pro-kernel-6.6.98-20270101.tar.gz` | 41,968,350 B | `f18b4eb9…ba49588` |
+| U-Boot | 2018.07-HFIX1+ | `op4pro-uboot-20270101.tar.gz` | 1,380,545 B | `493cfdc7…63c44` |
 | Frigate NPU | 1.2.0 | `frigate-a733-npu-1.2.0.tar.gz` | 19,554,554 B | `2e66f868…017800` |
 | Media / ffmpeg-cedar | 1.2.0 | `a733-ffmpeg-cedar-1.2.0.tar.gz` | 31,170,104 B | `5070fa93…e09107` |
 
-Full checksums, download URLs, and technical details are in
-[MANIFEST.en.md](MANIFEST.en.md) and [MANIFEST.en.json](MANIFEST.en.json).
-
-> **Important:** “Frigate 1.2.0” is the version of the
-> `frigate-a733-npu` installation package, not the upstream Frigate version.
-> The Docker image used inside is
-> `ghcr.io/blakeblackshear/frigate:stable` (Frigate 0.18.2).
-
-## Platform
-
-| Parameter | Value |
-|---|---|
-| SoC | Allwinner A733 (`sun60iw2`), arm64 |
-| CPU | 2× Cortex-A76 + 6× Cortex-A55 |
-| GPU | Imagination PowerVR B-Series BXM-4-64 MC1, DDK 24.2 |
-| NPU | VeriSilicon VIP9000 / VIPLite 2.0.3.2-AW-2024-08-30 |
-| VPU | CedarC, `libcedarc` 2.0.0 |
-| Wi-Fi/BT | AIC8800D80 |
-| Tested RAM | 4 GiB |
-| Tested OS | Armbian 26.11.0-trunk, Debian 13 trixie |
+Full checksums and details: [MANIFEST.en.md](MANIFEST.en.md) and
+[MANIFEST.en.json](MANIFEST.en.json). The image is on OTA; its hash and
+composition are in `op4pro-image-hdmi-20270101.json`.
 
 ## 1. Armbian patches
 
-**Archive:** `op4pro-main-patches-2026-12-09.tar.gz`  
-**Base:** Armbian `main` `accce43ec5cff7337e84c8df44fe2834d49c70ab` (2026-12-08)  
-**Kernel:** `6.6.98-vendor-sun60iw2`
+**Archive:** `op4pro-main-patches-2027-01-01.tar.gz`  
+**Base:** Armbian main `1683d47a` (2027-01-01)  
+**Kernel:** `6.6.98-vendor-sun60iw2` (`linux-orangepi` `2ac08e8c`)
 
-The archive contains:
-
-- `kernel/` — patches `0001`–`0013`, the `CVE-2026-98432` fix, and
-  `tools-libbpf-const-next-path-gcc15.patch`;
-- `u-boot/` — M.2 `dc1sw1` power enable and the HDMI PLL fix;
-- `userpatches/` — `extensions/a733.sh`, `customize-image.sh`, and the
-  `sun60iw2` family configuration.
+The archive has kernel patches `0001`–`0025` from upstream, `fix-CVE-2026-98432`,
+`tools-libbpf-const-next-path-gcc15`, our `0026` (USB 3.0) and `0027` (HDMI
+HPD); U-Boot `0001`/`0003`/`0004`; and the `a733` userpatches.
 
 Key patches:
 
-- **0013** — `pci-sunxi-rc-allow-msi-x-on-internal-msi-controller`: MSI-X for
-  the internal PCIe controller. Required by NVMe drives that only support MSI-X
-  (notably Intel Optane M10 and Samsung PM9B1).
-- **U-Boot 0001** — enables the M.2 3.3 V rail through `dc1sw1`.
-- **U-Boot 0003** — correct PLL calculation for the HDMI top PHY.
+- **0013** — MSI-X for sunxi PCIe (Optane M10, Samsung PM9B1);
+- **0014** — reset/retrain the PCIe endpoint on every boot;
+- **0015** — USB0 host mode (USB 2.0 of the blue port);
+- **0016–0025** — DP/eDP, ASoC and thermal fixes for A733;
+- **0026** — USB 3.0 SuperSpeed (formerly 0014);
+- **0027** — HDMI HPD (formerly 0015).
 
-The unpacked patches are available for review under
-[patches/](patches/op4pro-main-patches/). The archive does not contain an OS
-image and is not intended for installation on a running board: it is a build
-and audit input for Armbian.
+Unpacked patches are in [patches/op4pro-main-patches/](patches/op4pro-main-patches/).
 
-### USB 3.0 — patch 0014 (2026-12-26)
+### HDMI HPD — patch 0027
 
-**File:** [`0014-a733-usb3-superspeed.patch`](patches/a733-usb3/0014-a733-usb3-superspeed.patch) ·
-[download from Release](https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/0014-a733-usb3-superspeed.patch)  
-**SHA-256:** `931ce093f83f9ac1ef2bd27a29afe73030db7e2189efd7b2f9c5a5cb4c1d2015`  
-**Base:** vendor `linux-orangepi` `2ac08e8c7cdc28abbdc5c9a9dd812f887ae9c79f`,
-kernel `6.6.98-vendor-sun60iw2`
+**File:** [`0027-sunxi-hdmi-do-not-disable-on-hpd-disconnect.patch`](patches/hdmi-hpd/0027-sunxi-hdmi-do-not-disable-on-hpd-disconnect.patch)  
+**SHA-256:** `1543a9fe1ae0e1ccb50854040eface6b02e69564dcf963132a36ea1da13e4aee`
 
-Backported **A733 USB 3.0 v2** series (2026-11-30). It is included in the
-2026-12-27 image; it is not part of the 2026-12-09 archive and is published separately. The patch enables the USB
-clocks (`usb_sys_ahb`, `msi_lite`, `mbus_msilite2`, `usb_u3_utmi`,
-`usb_u2_pipe`), turns on U2 PIPE and U3 UTMI in the combophy, calls
-`phy_calibrate()` after the xHCI reset, and adds the
-`xhci-w1c-port-change-quirk` for SuperSpeed.
+The HPD disconnect handler is only a notification; it must not call
+`_sunxi_drv_hdmi_disable()`. Otherwise a short disconnect/reconnect can escape
+X's notice, KMS keeps the CRTC enabled and never calls `atomic_enable`.
 
-Tested on Orange Pi 4 Pro on 2026-12-26: USB 3.0 SuperSpeed Plus Gen 2x1,
-Netac is detected at `10000M` over UAS, 512 MiB read at about 212 MB/s.
-Installation and details: [patches/a733-usb3/README.md](patches/a733-usb3/README.md).
+Verified by HPD simulation on Orange Pi 4 Pro (`hpd_mask` `0x10` → `0x11`,
+0.35 s): `driver output` stays `on`. The patched kernel was built and installed,
+but the board has not been rebooted into it yet.
 
-### U-Boot — patch 0004 (2026-12-30)
+### USB 3.0 — patch 0026
 
-**File:** [`0004-spi-sunxi-do-not-update-bootparam-on-normal-boot.patch`](patches/op4pro-main-patches/u-boot/0004-spi-sunxi-do-not-update-bootparam-on-normal-boot.patch)  
-**SHA-256:** `291073c0649ce56f1678579efacd6fc76d99699c0d75fc9bc23532c0a5d8e686`  
-**Base:** vendor `u-boot-orangepi`, branch `v2018.05-sun60iw2`, commit
-`b791be842935b27268ae3d00e943a9075495f30a`
+**Files:** [`0026-a733-usb3-superspeed.patch`](patches/a733-usb3/0026-a733-usb3-superspeed.patch)
+(new main) · [`0014-a733-usb3-superspeed.patch`](patches/a733-usb3/0014-a733-usb3-superspeed.patch)
+(old main)  
+**SHA-256:** `931ce093f83f9ac1ef2bd27a29afe73030db7e2189efd7b2f9c5a5cb4c1d2015`
 
-**Upstream PR:** https://github.com/orangepi-xunlong/u-boot-orangepi/pull/26
+Tested: USB 3.0 SuperSpeed Plus Gen 2x1, Netac `10000M`, UAS, about 212 MB/s.
 
-On a normal boot U-Boot no longer rewrites the SPI `boot_param`: the
-`update_boot_param()` call in `sunxi_spi.c` and `sunxi_spif.c` is kept only
-for USB/card product modes. The vendor write rebuilt the 2048-byte block
-from scratch, dropped `chipid`/`boot0_checksum`, and could erase the boot0
-copy at `0x3f000`; the next boot0 printed `boot param - magic error` and
-spent about 5 s retraining DRAM. The SPI tuning in RAM is kept; only the
-flash write is skipped.
+## 2. U-Boot 2018.07 — package 20270101
 
-Tested on Orange Pi 4 Pro (A733) over three boots without SD: `boot_param`
-stayed valid, there were no magic or SPI write errors, and `DRAM ...` →
-`Training result` was 0.137 s. Added on 2026-12-30; it is not part of the
-`op4pro-main-patches-2026-12-09.tar.gz` archive published on 2026-12-09.
+**Archive:** `op4pro-uboot-20270101.tar.gz`  
+**SHA-256:** `493cfdc71945b2dc1c79cb844f5c8caf9280b485b8d20c81323bda6a26663c44`  
+**`boot_package.fex`:** 1,392,640 B, sha256 `00acb6e1…42733ad`  
+**Base:** `u-boot-orangepi` `b791be84` (`v2018.05-sun60iw2`)
 
-## 2. A733 drivers — 1.3.3
-
-**Archive:** `a733-drivers-1.3.3.tar.gz`  
-**Size:** 95,939,868 B (91.5 MiB)  
-**Self-test:** `PASS=100 FAIL=0 WARN=0`
-
-The archive includes:
-
-| Subsystem | Contents |
-|---|---|
-| GPU | PowerVR DDK 24.2: Vulkan 1.3.277, OpenCL 3.0, GLES 3.2, `pvrsrvkm.ko` and module sources |
-| VPU | `libcedarc` 2.0.0, GStreamer OMX (12 elements), `libAWIspApi` 602 |
-| NPU | VIPLite 2.0.3: `libNBGlinker`, `libVIPhal`, `vpm_run`, YOLOv5 |
-| Wi-Fi/BT | AIC8800D80 firmware, `brcm_patchram_plus`, `hciattach_opi` |
-| Chromium | ANGLE-Vulkan, a separate profile, launchers |
-| ffmpeg-cedar | `ffmpeg` 7.1.5 CLI with `h264_cedar`, plus shared libraries for mpv/VLC |
-| Frigate | Frigate NPU 1.2.0, YOLOv5s / YOLO11s / YOLO26s models, test RTSP |
-| Media | `--media`: `mpv`/`VLC` with `h264_cedar` through a private FFmpeg build |
-
-### Installation
+Patches `0001`, `0003`, `0004` are applied. The 2027-01-01 build is identical
+to the image verified on the board on 2026-12-30. The archive contains
+`boot_package.fex`, `u-boot.fex`, the patches, defconfig, README and
+`install-uboot.sh`: it checks the 16 MiB SPI size and sha256, backs up the whole
+SPI, erases 22 64-KiB blocks at `0x40000`, writes, reads back and verifies.
+`boot0` is not touched.
 
 ```bash
-curl -fLO https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/a733-drivers-1.3.3.tar.gz
-curl -fLO https://github.com/arkeston/orangepi4pro/releases/download/v2026.12.26/a733-drivers-1.3.3.tar.gz.sha256
-sha256sum -c a733-drivers-1.3.3.tar.gz.sha256
+tar -xzf op4pro-uboot-20270101.tar.gz
+cd op4pro-uboot-20270101
+sudo ./install-uboot.sh --check
+sudo ./install-uboot.sh
+```
 
-tar -xzf a733-drivers-1.3.3.tar.gz
-cd a733-drivers
+After three successful boots, the old workaround service
+`op4pro-bootparam-repair.service` can be disabled. PR for 0004:
+<https://github.com/orangepi-xunlong/u-boot-orangepi/pull/26> (open).
 
-bash self-test.sh                 # archive validation
-sudo ./install.sh --dry-run       # installation plan
+## 3. A733 drivers — 1.4.0
+
+**Archive:** `a733-drivers-1.4.0.tar.gz`  
+**SHA-256:** `8b2efaed59d59655eb9045e90f0af766504aa7ae7d247020613f09a4b01baaaf`  
+**Self-test:** `PASS=102 FAIL=0 WARN=0`
+
+Includes GPU PowerVR DDK 24.2, `libcedarc` 2.0.0 + OMX, VIPLite 2.0.3,
+AIC8800D80 WiFi/BT, Chromium ANGLE-Vulkan, `ffmpeg-cedar`, mpv/VLC with
+`h264_cedar`, Frigate 1.2.0 (YOLOv5s/YOLO11s/YOLO26s), and `vlc-plugin-samba`
+for SMB in VLC. Patches 0026/0027 are included under `patches/` for reference;
+the installer does not change the kernel.
+
+```bash
+curl -fLO https://github.com/arkeston/orangepi4pro/releases/download/v2027.01.01/a733-drivers-1.4.0.tar.gz
+curl -fLO https://github.com/arkeston/orangepi4pro/releases/download/v2027.01.01/a733-drivers-1.4.0.tar.gz.sha256
+sha256sum -c a733-drivers-1.4.0.tar.gz.sha256
+tar -xzf a733-drivers-1.4.0.tar.gz && cd a733-drivers
+bash self-test.sh
+sudo ./install.sh --dry-run
 sudo ./install.sh --all --desktop --chromium --ffmpeg --media
 sudo ./smoke-test.sh
 ```
 
-Useful flags:
+Self-test and `--dry-run` were also run on the board.
+
+## 4. Kernel driver package — 6.6.98-20270101
+
+**Archive:** `op4pro-kernel-6.6.98-20270101.tar.gz`  
+**Size / SHA-256:** 41,968,350 B / `f18b4eb91ea19a491a850a1fdc40d827b1d41b8a8a744a08c4f214b0bba49588`
+
+For existing installations: `linux-image`, `linux-dtb`, `linux-headers` with
+patches `0001`–`0027` (including HDMI 0027 and USB 3.0 0026) and
+`install-kernel.sh`. The script backs up `/boot` and
+`/lib/modules/6.6.98-vendor-sun60iw2`, installs the packages, holds them with
+`apt-mark` and does not reboot or touch SPI.
 
 ```bash
-sudo ./install.sh --ffmpeg                 # ffmpeg-cedar only
-sudo ./install.sh --media                  # mpv/VLC with h264_cedar
-sudo ./install.sh --frigate                # Frigate, YOLOv5s by default
-sudo ./install.sh --frigate --frigate-model=yolo26s
-sudo ./install.sh --frigate-rtsp='rtsp://user:pass@IP:554/stream'
-sudo ./install.sh --all --desktop --chromium --ffmpeg --media --no-apt
+tar -xzf op4pro-kernel-6.6.98-20270101.tar.gz
+cd op4pro-kernel-6.6.98-20270101
+sudo ./install-kernel.sh --check
+sudo ./install-kernel.sh
 ```
 
-The installer **does not touch SPI-NOR, the bootloader, or the kernel** and
-does not run `apt upgrade`. Frigate requires at least 15 GB of free space and
-internet access to pull the Docker image.
+## 5. Frigate + NPU and media
 
-## 3. Frigate + NPU — 1.2.0
+* **Frigate NPU 1.2.0** — `frigate-a733-npu-1.2.0.tar.gz`
+  (sha256 `2e66f868…017800`): Frigate 0.18.2 in Docker, `vivante.py`, models
+  YOLOv5s/YOLO11s/YOLO26s, test RTSP `:8555`.
+* **Media / ffmpeg-cedar 1.2.0** — `a733-ffmpeg-cedar-1.2.0.tar.gz`
+  (sha256 `5070fa93…e09107`): ffmpeg 7.1.5 with `h264_cedar` and shared FFmpeg
+  7.1.6 libraries for mpv/VLC.
 
-**Archive:** `frigate-a733-npu-1.2.0.tar.gz`  
-**Frigate core:** `ghcr.io/blakeblackshear/frigate:stable` (0.18.2)  
-**NPU:** VIPLite 2.0.3.2-AW-2024-08-30, device `/dev/vipcore`
+Both archives are in the same release. Frigate 1.2.0 is bundled in
+`a733-drivers 1.4.0` but is not enabled automatically: it needs Docker, network
+and about 15 GB of free space.
 
-The package installs the Frigate Docker container, the `vivante.py` plugin,
-NBG models, and a test RTSP stream. The models target
-`VIP9000NANODI_PLUS_PID0X1000003B` (A733). Models built for T527 or other chips
-will not work.
-
-| Model | File | Quantization | `vip_run_network` | `detect_raw` | COCO mAP |
-|---|---|---:|---:|---:|---:|
-| YOLOv5s | `yolov5s_rt_uint8_a733.nb` | uint8 | 24.3 ms | 38.2 ms | 37.4 |
-| YOLO11s | `yolo11s_6_uint8_a733.nb` | uint8 | 34.1 ms | 60.7 ms | 47.0 |
-| YOLO26s | `yolo26s_6_pcq_a733.nb` | PCQ | 37.8 ms | 57.9 ms | 48.6 |
-
-Measured on an Orange Pi 4 Pro (192.168.120.78) at 640×640. On `dog.jpg`,
-YOLO26s produced `dog 0.913`, `truck 0.878`, and `bicycle 0.722`.
-
-### Installation
-
-```bash
-tar -xzf frigate-a733-npu-1.2.0.tar.gz
-cd frigate-a733-npu
-
-sudo ./install.sh --test                  # test stream on :8555
-sudo ./install.sh --model yolo26s --test
-sudo ./install.sh --rtsp 'rtsp://user:pass@192.168.1.50:554/stream'
-sudo ./install.sh --cedar-ffmpeg /root/a733-drivers/ffmpeg-cedar/bin/ffmpeg --test
-```
-
-Updating an existing installation without losing cameras:
-
-```bash
-sudo ./install.sh --force --keep-config --model yolo26s \
-  --cedar-ffmpeg /root/a733-drivers/ffmpeg-cedar/bin/ffmpeg
-```
-
-UI: `http://<board-ip>:5000`. Validation:
-
-```bash
-sudo /opt/frigate-a733/scripts/self-test.sh /opt/frigate-a733
-curl -s http://127.0.0.1:5000/api/stats | python3 -m json.tool
-```
-
-**Validation status:** the 1.2.0 plugin and models were tested on the board; a
-full Docker run of 1.2.0 was not repeated because Docker was not installed on
-the test board. The 1.1.0 container self-test reported `PASS=20 FAIL=0`. VPU
-decoding was not re-tested for 1.2.0; the integration code is unchanged.
-
-## 4. Media / ffmpeg-cedar — 1.2.0
-
-**Archive:** `a733-ffmpeg-cedar-1.2.0.tar.gz`  
-**CLI:** ffmpeg 7.1.5 with the `h264_cedar` decoder  
-**For mpv/VLC:** a private build of shared FFmpeg 7.1.6 libraries
-
-Install through the combined driver installer:
-
-```bash
-sudo ./install.sh --ffmpeg    # CLI ffmpeg-cedar
-sudo ./install.sh --media     # mpv/VLC with h264_cedar
-```
-
-Or use the standalone archive:
-
-```bash
-tar -xzf a733-ffmpeg-cedar-1.2.0.tar.gz
-cd ffmpeg-cedar-1.2.0
-sudo ./install-ffmpeg-cedar.sh
-sudo ./install-media-cedar.sh
-```
-
-Usage:
-
-```bash
-ffmpeg-cedar -c:v h264_cedar -i in.mp4 -c:v libx264 -preset veryfast out.mp4
-mpv film.mkv          # H.264 -> VPU; other codecs use software decoding
-vlc film.mkv
-H264_CEDAR=0 mpv film.mkv   # fall back to the system FFmpeg
-mpv-sw film.mkv             # explicit software path
-vlc-sw film.mkv
-```
-
-The installer creates `/usr/local/bin/{mpv,vlc,mpv-cedar,vlc-cedar,mpv-sw,vlc-sw}`
-and the “mpv (VPU H.264)” / “VLC (VPU H.264)” launchers. The system
-`libavcodec` is not replaced: the private libraries live in
-`/opt/ffmpeg-cedar/lib` and are selected only by the wrappers.
-
-Checking that a player actually uses the VPU:
-
-```bash
-mpv --msg-level=vd=v,ffmpeg=v --vo=null --ao=null --frames=5 film.mkv 2>&1 | grep -i cedar
-vlc-cedar --intf dummy --vout=dummy --aout=dummy --play-and-exit film.mkv &
-sleep 2; ls -l /proc/*/fd/* 2>/dev/null | grep cedar_dev
-```
-
-Limitations:
-
-- only **H.264** is decoded in hardware; HEVC is broken in `libcedarc` 2.0.0
-  and is disabled;
-- 10-bit H.264 is decoded by the VPU into 8-bit NV12 and is not bit-exact; use
-  `mpv-sw` / `vlc-sw` or `H264_CEDAR=0` for an exact 10-bit path;
-- mpv/VLC use the VPU for H.264 only; other codecs remain software;
-- `--media` requires `/dev/cedar_dev*` and an installed `libcedarc`.
-
-## Recommended base image
-
-An Armbian image suitable for the first microSD boot (includes USB 3.0):
+## Recommended image
 
 ```text
-Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_usb3-20261227.img.xz
-size: 1,424,949,764 B
-SHA-256: e3992d540993ce952a8dbd596714ddb4bdc23a938cb727db53eedc92524ab110
+Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_hdmi-20270101.img.xz
+size: 1509154080 B
+SHA-256: e5c1935284762776352bceb0d90faacfaf3f325e9ae8f06cdd452b014fb2a0ee
 ```
 
-It is available on [OTA](https://ota.7geo7.ru/a733/); the GitHub release does not include the image
-because of its size. The image applies patches `0001`–`0014` (including USB 3.0),
-MSI-X, U-Boot `dc1sw1`, and the `a733` extension; on first boot `firstboot`
-installs `a733-drivers 1.3.3` (Chromium ANGLE-Vulkan, ffmpeg-cedar, mpv/VLC).
-Frigate 1.2.0 is bundled in the drivers archive but must be enabled manually.
-Static image check: `PASS=37 WARN=0 FAIL=0`, `dpkg --audit` clean. The first boot
-of this exact image on the board has not been tested; USB 3.0 (patch 0014) was
-validated on the live board.
+Available on [OTA](https://ota.7geo7.ru/a733/). It includes Armbian main
+`1683d47a`, kernel 6.6.98 with patches `0001`–`0027`, U-Boot
+`0001`/`0003`/`0004`, MSI-X, USB 3.0, HDMI HPD, `a733 extension` and
+`a733-drivers 1.4.0` via firstboot. Static check: `PASS=38 WARN=0 FAIL=0`, `dpkg --audit`
+clean. First boot of this exact image was not performed; HDMI patch 0027 was
+compiled but not yet checked after a reboot with the new kernel.
 
-## Verifying checksums
-
-Download the archives and `SHA256SUMS` into one directory, then run:
+## Checksums
 
 ```bash
 sha256sum -c SHA256SUMS
 ```
 
-Full values:
+The image and its `.sha256` are on OTA; the hashes above are in `SHA256SUMS`
+and `MANIFEST.en.md`.
 
-```text
-45403a32441ffa26ec68db273be9db84fbda5f0e74118a86f6b1b40415a74695  op4pro-main-patches-2026-12-09.tar.gz
-7051b6123a0c02ee05badb627e21dc2e54614ae0e01cf9992509495e0381a9a5  a733-drivers-1.3.3.tar.gz
-2e66f868ad72ad9eef6c4d86a5214f893e866ebb98242804979cb43b03017800  frigate-a733-npu-1.2.0.tar.gz
-5070fa930dc3d80725b26ac71574d380b61a7f04b10511d398b18e5b99e09107  a733-ffmpeg-cedar-1.2.0.tar.gz
-```
-
-## Sources and reproducibility
+## Sources
 
 | Source | Version / commit |
 |---|---|
-| Armbian `main` | `accce43ec5cff7337e84c8df44fe2834d49c70ab` |
+| Armbian `main` | `1683d47ab24e04b15ae5461ddf0f3237652b20dc` |
 | `linux-orangepi` | `2ac08e8c7cdc28abbdc5c9a9dd812f887ae9c79f` |
-| `u-boot-orangepi` | `b791be842935b27268ae3d00e943a9075495f30a` (`v2018.05-sun60iw2`) |
-| `rk-rootfs-build` | `7b6d78d4f5eaefd5456777fbea5057a0876e8f4d` |
-| `jonas5` (Armbian OP4Pro) | `5a91c44bedc5c3b9a4c231b62997dea1dd2dc2fc` |
+| `u-boot-orangepi` | `b791be842935b27268ae3d00e943a9075495f30a` |
+| `rk-rootfs-build` | `7b6d78d4f5eaefd5456777fbea5057a0876e8f4d` (head `dbb47d73` checked, not adopted) |
+| `jonas5/orangepi-4pro-armbian` | `5a91c44b` (deprecated; successor repo checked) |
 | Radxa AWNPU Model Zoo | v0.9.0 |
 | `frigate_npu_vivante` | `unnamedwild-ux/frigate_npu_vivante` (MIT) |
 
 ## Limitations
 
-- The packages do not replace the bootloader and do not fix A733 PCIe hardware
-  quirks; NVMe requires a matching image/U-Boot and the MSI-X patch.
-- A full Docker test of Frigate 1.2.0 was not performed; see the Frigate section.
-- 4 GiB of RAM is sufficient for one Frigate pipeline but leaves little headroom.
-- HEVC is not supported by the VPU decoder in this `libcedarc` version.
-- Binary archives and models are distributed under their respective owners'
-  licenses; see `README` and `NOTICE` inside the archives.
+- First boot of `hdmi-20270101` was not tested; HDMI 0027 passed build and HPD
+  simulation, but not a reboot into the new kernel.
+- U-Boot updates only `boot_package`; it does not contain the modified `boot0`.
+  Do not use it on another board/SPI layout.
+- `a733-drivers` does not change the kernel; use the new image or kernel package
+  to install 0027 on an existing system.
+- Frigate 1.2.0 is the package version; upstream Frigate in Docker is 0.18.2.
+  The full 1.2.0 Docker test was not repeated.
+- VPU decodes H.264 only; HEVC is disabled; 10-bit H.264 is output as 8-bit
+  NV12, not bit-exact.
+- NPU models target A733 (PID0X1000003B). 4 GiB RAM is sufficient for one
+  Frigate instance without much headroom.
+- Third-party binaries and models are distributed under their owners' licenses.
 
 ## Links
 
-- [Release v2026.12.26](https://github.com/arkeston/orangepi4pro/releases/tag/v2026.12.26)
-- [Orange Pi 4 Pro / A733 OTA](https://ota.7geo7.ru/a733/)
+- [Release v2027.01.01](https://github.com/arkeston/orangepi4pro/releases/tag/v2027.01.01)
+- [OTA Orange Pi 4 Pro / A733](https://ota.7geo7.ru/a733/)
 - [Manifest RU](MANIFEST.ru.md) · [Manifest EN](MANIFEST.en.md)
 - [JSON RU](MANIFEST.ru.json) · [JSON EN](MANIFEST.en.json)
