@@ -47,7 +47,7 @@ U-Boot update package.
 | Media / ffmpeg-cedar | 1.2.0 | `a733-ffmpeg-cedar-1.2.0.tar.gz` | 31,170,104 B | `5070fa93…e09107` |
 
 Full checksums and details: [MANIFEST.en.md](MANIFEST.en.md) and
-[MANIFEST.en.json](MANIFEST.en.json). The image is on OTA; its hash and
+[MANIFEST.en.json](MANIFEST.en.json). The image is available on OTA and in the GitHub Release; its hash and
 composition are in `op4pro-image-hdmi-20270101.json`.
 
 ## 1. Armbian patches

@@ -42,7 +42,7 @@
 - **OTA:** https://ota.7geo7.ru/a733/Armbian-unofficial_27.02.0-trunk_Orangepi4pro_trixie_vendor_6.6.98_xfce_desktop_hdmi-20270101.img.xz
 - **Image manifest:** https://ota.7geo7.ru/a733/op4pro-image-hdmi-20270101.json
 
-Recommended image for first microSD boot; not included in the GitHub Release because of size and available on OTA. Includes kernel 0001–0027, U-Boot 0001/0003/0004, HDMI HPD 0027, USB 3.0 0026, a733 extension; firstboot installs a733-drivers 1.4.0. First boot on the board was not tested.
+Recommended image for first microSD boot; available on OTA and in the GitHub Release. Includes kernel 0001–0027, U-Boot 0001/0003/0004, HDMI HPD 0027, USB 3.0 0026, a733 extension; firstboot installs a733-drivers 1.4.0. First boot on the board was not tested.
 
 ## Armbian patches
 

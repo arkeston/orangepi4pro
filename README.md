@@ -48,7 +48,7 @@
 
 Полные контрольные суммы, ссылки и технические детали — в
 [MANIFEST.ru.md](MANIFEST.ru.md) и [MANIFEST.ru.json](MANIFEST.ru.json).
-Готовый образ доступен на OTA; его SHA-256 и состав — в
+Готовый образ доступен на OTA и в GitHub Release; его SHA-256 и состав — в
 `op4pro-image-hdmi-20270101.json`.
 
 ## Платформа
