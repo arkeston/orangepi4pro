@@ -87,7 +87,7 @@
     "a733-drivers 1.4.0: vlc-plugin-samba, self-test PASS=102; patches 0026/0027 included.",
     "U-Boot 0001/0003/0004, verified boot_package.fex and install-uboot.sh.",
     "Kernel package 6.6.98-20270101 for existing systems contains 0027.",
-    "USB 3.0 0026 tested on the board; HDMI 0027 tested by HPD simulation, not by a reboot."
+    "USB 3.0 0026 tested on the board; HDMI 0027 live-tested after a kernel-only install and reboot (short HPD; lightdm greeter)."
   ],
   "artifacts": [
     {
@@ -364,10 +364,10 @@
       "scope": "Patch 0014 on the board; the new main uses the same patch as 0026"
     },
     {
-      "id": "hdmi_hpd_simulation",
+      "id": "hdmi_hpd_live_kernel",
       "status": "pass",
-      "value": "driver output=on after hpd_mask 0x10→0x11",
-      "scope": "Orange Pi 4 Pro; kernel with 0015/0027 not rebooted"
+      "value": "driver output=on after hpd_mask 0x10→0x11→0; no atomic disable; X: HDMI-1 connected",
+      "scope": "Orange Pi 4 Pro; kernel package + reboot 2027-01-01 20:35 UTC; lightdm greeter; full image not booted"
     },
     {
       "id": "frigate_container",
@@ -377,8 +377,8 @@
     }
   ],
   "known_limitations": [
-    "First boot of the hdmi-20270101 image on the board was not tested.",
-    "HDMI 0027 was built and HPD-simulated on the old kernel, but not tested after rebooting into the new kernel.",
+    "First boot of the hdmi-20270101 image on the board was not tested; the kernel with 0027 was tested separately.",
+    "HDMI 0027 was live-tested after a kernel-only install and reboot; the test was on the lightdm greeter, and an active XFCE session and long disconnect were not tested.",
     "The U-Boot package does not contain the modified boot0 and updates only boot_package.",
     "a733-drivers does not change the kernel; use the kernel package or new image for 0027 on an existing system.",
     "Frigate 1.2.0 is the package version; the full Docker test of 1.2.0 was not repeated.",

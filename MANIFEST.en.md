@@ -17,7 +17,7 @@
 - a733-drivers 1.4.0: vlc-plugin-samba, self-test PASS=102; patches 0026/0027 included.
 - U-Boot 0001/0003/0004, verified boot_package.fex and install-uboot.sh.
 - Kernel package 6.6.98-20270101 for existing systems contains 0027.
-- USB 3.0 0026 tested on the board; HDMI 0027 tested by HPD simulation, not by a reboot.
+- USB 3.0 0026 tested on the board; HDMI 0027 live-tested after a kernel-only install and reboot (short HPD; lightdm greeter).
 
 ## Artifacts
 
@@ -119,13 +119,13 @@ Do not disable HDMI in hpd_plugout (0027 in the new main).
 | drivers_dry_run | pass | install.sh --dry-run --media --no-apt: exit 0 | Orange Pi 4 Pro, 2027-01-01 |
 | uboot_board_check | pass | --check read SPI; sha256 matched | Orange Pi 4 Pro 2027-01-01; no write needed |
 | usb3_live | pass | Netac 10000M, UAS, ~212 MB/s | Patch 0014 on the board; the new main uses the same patch as 0026 |
-| hdmi_hpd_simulation | pass | driver output=on after hpd_mask 0x10→0x11 | Orange Pi 4 Pro; kernel with 0015/0027 not rebooted |
+| hdmi_hpd_live_kernel | pass | driver output=on after hpd_mask 0x10→0x11→0; no atomic disable; X: HDMI-1 connected | Orange Pi 4 Pro; kernel package + reboot 2027-01-01 20:35 UTC; lightdm greeter; full image not booted |
 | frigate_container | not_rerun | Full Docker test of 1.2.0 was not repeated; 1.1.0 PASS=20 | Docker was absent on the test board |
 
 ## Limitations
 
-- First boot of the hdmi-20270101 image on the board was not tested.
-- HDMI 0027 was built and HPD-simulated on the old kernel, but not tested after rebooting into the new kernel.
+- First boot of the hdmi-20270101 image on the board was not tested; the kernel with 0027 was tested separately.
+- HDMI 0027 was live-tested after a kernel-only install and reboot; the test was on the lightdm greeter, and an active XFCE session and long disconnect were not tested.
 - The U-Boot package does not contain the modified boot0 and updates only boot_package.
 - a733-drivers does not change the kernel; use the kernel package or new image for 0027 on an existing system.
 - Frigate 1.2.0 is the package version; the full Docker test of 1.2.0 was not repeated.

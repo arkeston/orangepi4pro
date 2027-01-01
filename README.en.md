@@ -24,7 +24,9 @@ U-Boot update package.
 * **HDMI HPD (0027, formerly 0015):** `_sunxi_drv_hdmi_hpd_plugout()` no longer
   disables the HDMI output directly. A short HPD disconnect/reconnect cannot
   leave DRM with `driver output: off`; output is disabled by `atomic_disable`
-  only when the disconnect is actually handled.
+  only when the disconnect is actually handled. Live-tested after a kernel-only
+  install and reboot (short HPD; lightdm greeter): the output stayed on and X
+  reports `HDMI-1`.
 * **a733-drivers 1.4.0:** `--media` installs `vlc-plugin-samba` for `smb://`;
   the archive includes kernel patch files 0026/0027 for reference. Self-test:
   `PASS=102 FAIL=0`.
@@ -80,9 +82,13 @@ The HPD disconnect handler is only a notification; it must not call
 `_sunxi_drv_hdmi_disable()`. Otherwise a short disconnect/reconnect can escape
 X's notice, KMS keeps the CRTC enabled and never calls `atomic_enable`.
 
-Verified by HPD simulation on Orange Pi 4 Pro (`hpd_mask` `0x10` → `0x11`,
-0.35 s): `driver output` stays `on`. The patched kernel was built and installed,
-but the board has not been rebooted into it yet.
+Live-tested on Orange Pi 4 Pro after installing the kernel package
+`op4pro-kernel-6.6.98-20270101.tar.gz` and rebooting (2027-01-01, 20:35 UTC):
+a short HPD (`hpd_mask` `0x10` → `0x11` → `0`, 0.35 s pauses) did not turn the
+output off — `driver output` stayed `on`, and X reports
+`HDMI-1 connected primary 1360x768`. The test was on the lightdm greeter; an
+active XFCE session and a long disconnect were not tested. The
+`hdmi-20270101` image itself has not been first-booted.
 
 ### USB 3.0 — patch 0026
 
@@ -154,6 +160,10 @@ patches `0001`–`0027` (including HDMI 0027 and USB 3.0 0026) and
 `/lib/modules/6.6.98-vendor-sun60iw2`, installs the packages, holds them with
 `apt-mark` and does not reboot or touch SPI.
 
+Live-tested on Orange Pi 4 Pro on 2027-01-01: the kernel-only install and reboot
+completed, and a short HPD cycle did not turn HDMI off (details in the HDMI HPD
+section).
+
 ```bash
 tar -xzf op4pro-kernel-6.6.98-20270101.tar.gz
 cd op4pro-kernel-6.6.98-20270101
@@ -187,7 +197,9 @@ Available on [OTA](https://ota.7geo7.ru/a733/). It includes Armbian main
 `0001`/`0003`/`0004`, MSI-X, USB 3.0, HDMI HPD, `a733 extension` and
 `a733-drivers 1.4.0` via firstboot. Static check: `PASS=38 WARN=0 FAIL=0`, `dpkg --audit`
 clean. First boot of this exact image was not performed; HDMI patch 0027 was
-compiled but not yet checked after a reboot with the new kernel.
+checked separately after a kernel-only install and reboot (short HPD; lightdm
+greeter). An active XFCE session, long disconnect and first boot of the image
+itself were not tested.
 
 ## Checksums
 
@@ -212,8 +224,9 @@ and `MANIFEST.en.md`.
 
 ## Limitations
 
-- First boot of `hdmi-20270101` was not tested; HDMI 0027 passed build and HPD
-  simulation, but not a reboot into the new kernel.
+- First boot of `hdmi-20270101` was not tested. The kernel with HDMI 0027 was
+  tested separately after a kernel-only install and reboot (short HPD; lightdm
+  greeter); an active XFCE session and a long disconnect were not tested.
 - U-Boot updates only `boot_package`; it does not contain the modified `boot0`.
   Do not use it on another board/SPI layout.
 - `a733-drivers` does not change the kernel; use the new image or kernel package

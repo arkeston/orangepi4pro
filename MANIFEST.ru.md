@@ -17,7 +17,7 @@
 - a733-drivers 1.4.0: vlc-plugin-samba, self-test PASS=102; патчи 0026/0027 включены.
 - U-Boot 0001/0003/0004, проверенный boot_package.fex и скрипт install-uboot.sh.
 - Kernel-пакет 6.6.98-20270101 для существующих систем содержит 0027.
-- USB 3.0 0026 проверен на живой плате; HDMI 0027 проверен HPD-имитацией, но не перезагрузкой.
+- USB 3.0 0026 проверен на живой плате; HDMI 0027 проверен после kernel-only установки и перезагрузки (short HPD; lightdm greeter).
 
 ## Артефакты
 
@@ -119,13 +119,13 @@ USB 3.0 SuperSpeed для vendor 6.6.98 (0026 в новом main).
 | drivers_dry_run | pass | install.sh --dry-run --media --no-apt: код 0 | Orange Pi 4 Pro, 01.01.2027 |
 | uboot_board_check | pass | Скрипт --check прочитал SPI; sha256 совпал | Orange Pi 4 Pro 01.01.2027; запись не нужна |
 | usb3_live | pass | Netac 10000M, UAS, ~212 МБ/с | Патч 0014 на живой плате; в новом main тот же патч 0026 |
-| hdmi_hpd_simulation | pass | driver output=on после hpd_mask 0x10→0x11 | Orange Pi 4 Pro; ядро с патчем 0015/0027 не перезагружалось |
+| hdmi_hpd_live_kernel | pass | driver output=on после hpd_mask 0x10→0x11→0; нет atomic disable; X: HDMI-1 connected | Orange Pi 4 Pro; kernel-пакет + перезагрузка 01.01.2027 20:35 UTC; lightdm greeter; full image не загружался |
 | frigate_container | not_rerun | Полный Docker-прогон 1.2.0 не повторялся; 1.1.0 PASS=20 | На плате не было Docker |
 
 ## Ограничения
 
-- Первая загрузка образа hdmi-20270101 на плате не проверялась.
-- HDMI 0027 собран, проверен HPD-имитацией на старом ядре, но не после перезагрузки с новым ядром.
+- Первая загрузка образа hdmi-20270101 на плате не проверялась; ядро с 0027 проверено отдельно.
+- HDMI 0027 проверен после kernel-only установки и перезагрузки; проверка была на lightdm greeter, активная XFCE-сессия и длинный disconnect не проверялись.
 - U-Boot-пакет не содержит пропатченный boot0 и обновляет только boot_package.
 - a733-drivers не меняет ядро: для 0027 на существующей системе нужен kernel-пакет или новый образ.
 - Frigate 1.2.0 — версия пакета; полный Docker-прогон 1.2.0 не повторялся.

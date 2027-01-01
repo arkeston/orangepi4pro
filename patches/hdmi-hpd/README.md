@@ -27,10 +27,13 @@ disconnect/reconnect X не успевал обработать отключен
 
 ## Проверка
 
-Проверено на Orange Pi 4 Pro при HPD-имитации (`hpd_mask` `0x10` → `0x11`,
-пауза 0,35 с) и на ядре 6.6.98 с патчем: `driver output` остаётся `on`,
-`HDMI-1` — `connected 1920x1080`, в `dmesg` нет `drm hdmi atomic disable`.
-Длинный disconnect штатно приводит к `atomic disable`.
+2027-01-01 20:35 UTC на Orange Pi 4 Pro установлен kernel-пакет
+`op4pro-kernel-6.6.98-20270101.tar.gz` и выполнена перезагрузка. После
+загрузки короткий HPD (`hpd_mask` `0x10` → `0x11` → `0`, паузы 0,35 с):
+`driver output` остался `on`, `HDMI-1` — `connected primary 1360x768`, в
+`dmesg` есть `hpd disconnect`/`hpd connect`, но нет `drm hdmi atomic disable`.
+Проверка была на lightdm greeter; активная XFCE-сессия и длинный disconnect не
+проверялись. First boot самого образа `hdmi-20270101` не выполнялся.
 
 Патч входит в образ `hdmi-20270101` и в новый U-Boot/ядро; watchdog
 `opi-hdmi-watchdog.sh` после проверки ядра можно отключить.
